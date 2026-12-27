@@ -20,21 +20,42 @@ function lierPassage(de, a) {
 lierPassage($("pDe"), $("pA"));
 lierPassage($("shDe"), $("shA"));
 
+/* ---------- Répéter : le verset en cours ou une partie ; 1 fois, 3 fois ou à l'infini ---------- */
+const reglagesRepeter = () => {
+  const r = { rv: 1, rp: 0, pause: 0, ...lirePref("repeter", {}) };
+  return r;
+};
+let choix = { partie: false, rp: 0 };
+function majRepeter() {
+  for (const b of document.querySelectorAll("[data-quoi]")) b.setAttribute("aria-pressed", (b.dataset.quoi === "partie") === choix.partie);
+  for (const b of document.querySelectorAll("[data-fois]")) b.setAttribute("aria-pressed", +b.dataset.fois === choix.rp);
+  $("pChamps").hidden = $("pVersetBloc").hidden = !choix.partie;
+}
+function ouvrirRepeter() {
+  const ici = Math.max(0, v), r = reglagesRepeter();
+  choix = { partie: !!r.partie, rp: r.rp };
+  $("quoiVerset").textContent = `Le verset ${ici + 1}`; $("quoiVerset").dataset.i = ici;
+  remplirVersets($("pDe"), ici);
+  remplirVersets($("pA"), Math.min(ici + 2, versets().length - 1));
+  $("pVerset").value = r.rv; $("pPause").value = r.pause;
+  majRepeter();
+  $("dlgRepeter").showModal();
+  $("dlgRepeter").scrollTop = 0;
+}
+for (const b of document.querySelectorAll("[data-quoi]")) b.onclick = () => { choix.partie = b.dataset.quoi === "partie"; majRepeter(); };
+for (const b of document.querySelectorAll("[data-fois]")) b.onclick = () => { choix.rp = +b.dataset.fois; majRepeter(); };
+
 $("outils").onclick = () => {
-  const s = seance && !seance.test ? seance : null, ici = Math.max(0, v);
-  remplirVersets($("pDe"), s ? s.a : ici);
-  remplirVersets($("pA"), s ? s.b : Math.min(ici + 2, versets().length - 1));
-  const r = lirePref("passage", { rv: 3, rp: 3, pause: 0 });
-  $("pVerset").value = r.rv; $("pPassage").value = r.rp; $("pPause").value = r.pause;
   majReglages(); majSuivi();
   $("dlgOutils").showModal();
   $("dlgOutils").scrollTop = 0;
 };
 $("pGo").onclick = () => {
-  const r = { rv: +$("pVerset").value, rp: +$("pPassage").value, pause: +$("pPause").value };
-  garder("passage", r);
-  $("dlgOutils").close();
-  demarrerSeance(+$("pDe").value, +$("pA").value, r);
+  const r = { partie: choix.partie, rp: choix.rp, rv: +$("pVerset").value, pause: +$("pPause").value };
+  garder("repeter", r);
+  $("dlgRepeter").close();
+  if (r.partie) demarrerSeance(+$("pDe").value, +$("pA").value, r);
+  else demarrerSeance(+$("quoiVerset").dataset.i, +$("quoiVerset").dataset.i, { ...r, rv: 1 });
 };
 
 /* ---------- Réglages : vitesse et taille du texte ---------- */
@@ -169,7 +190,7 @@ $("partagerSite").onclick = () => envoyer("Révision du Coran", "Pour écouter, 
 // Un lien reçu s'ouvre au bon endroit, en pause : les navigateurs exigent un appui pour lancer le son
 function ouvrirLien(l) {
   ouvrir(l.i, false);
-  if (l.b !== undefined) demarrerSeance(l.a, l.b, lirePref("passage", { rv: 3, rp: 3, pause: 0 }), false);
+  if (l.b !== undefined) demarrerSeance(l.a, l.b, reglagesRepeter(), false);
   else if (l.a !== undefined) allerVerset(l.a, false);
   message(l.b !== undefined ? `Versets ${l.a + 1} à ${l.b + 1} à apprendre : touchez lecture.` : "Touchez lecture pour écouter.");
 }

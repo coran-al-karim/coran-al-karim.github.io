@@ -10,7 +10,7 @@ suivantAudio.preload = "auto";
 let idx = -1;        // sourate ouverte (0..113)
 let v = 0;           // verset en cours (0 = premier) ; -1 = avant le verset 1 (basmala)
 let mode = "demo";
-let boucleV = false, boucleS = false, tours = 0;
+let boucleS = false;
 let calage = null;   // débuts notés pendant le calage
 let seance = null;   // passage à répéter : { a, b, rv, rp, pause, test, nv, np }
 let attente = null;  // silence laissé à l'élève pour réciter : { suite, timer }
@@ -63,12 +63,12 @@ function liste() {
     if (q && !tr.toLowerCase().includes(q) && !fr.toLowerCase().includes(q) && !ar.includes(q) && String(num) !== q) return;
     const li = document.createElement("li");
     li.innerHTML = `<button class="item${i === idx ? " joue" : ""}"><span class="num">${num}</span>
-      <span class="noms"><span class="tr">${tr}</span><span class="fr">${fr}, ${QURAN[i].length} versets</span>${AUDIOS_PROF[num] ? `<span class="prof">${PROF.nom} <span class="nom-ar" lang="ar" dir="rtl">${PROF.nomArabe}</span></span>` : ""}${suivi[num] ? `<span class="etat">${texteSuivi(num)}</span>` : ""}</span>
+      <span class="noms"><span class="tr">${tr}</span><span class="fr">${fr}, ${QURAN[i].length} versets</span>${suivi[num] ? `<span class="etat">${texteSuivi(num)}</span>` : ""}</span>
       <span class="ar" lang="ar" dir="rtl">${ar}</span></button>`;
     li.firstChild.onclick = () => ouvrir(i);
     ul.appendChild(li);
   });
-  if (!ul.children.length) ul.innerHTML = `<li class="vide">${mien && !q ? "Rien pour l’instant. Ouvrez une sourate, touchez « Mémoriser », puis indiquez si elle est en cours ou apprise." : "Aucune sourate trouvée"}</li>`;
+  if (!ul.children.length) ul.innerHTML = `<li class="vide">${mien && !q ? "Rien pour l’instant. Ouvrez une sourate, touchez « Outils », puis indiquez si elle est en cours ou apprise." : "Aucune sourate trouvée"}</li>`;
 }
 
 /* ---------- Texte ---------- */
@@ -168,21 +168,20 @@ function ouvrir(i, jouer = true) {
   const dejaOuvert = !$("np").hidden;
   arreterSeance(); audio.pause();
   if (i !== idx) fermerRec();
-  idx = i; boucleV = false; tours = 0; calage = null; aPlacer = null;
+  idx = i; calage = null; aPlacer = null;
   const [num, tr, fr, ar] = sourates[i], p = prof();
   mode = p ? "prof" : "demo";
   v = premier();
   $("titre").textContent = ar;
   $("sousTitre").textContent = `${num}. ${tr}, ${fr}`;
-  $("voix").textContent = "Récitateur : " + (p ? PROF.nom : DEMO.nom);
-  $("voixAr").textContent = p ? PROF.nomArabe : ""; $("voixAr").hidden = !p;
+  $("voix").textContent = "Récitateur : " + DEMO.nom; $("voix").hidden = !!p;   // le nom du professeur est sur l'accueil
   $("np").hidden = false; document.body.style.overflow = "hidden"; $("calage").hidden = true; $("lecteur").hidden = false;
   $("caler").hidden = !p || !["localhost", ""].includes(location.hostname);   // outil de réglage, pas pour les élèves
   message(p && !p.cale ? "Cette sourate n’est pas encore calée : touchez « Caler » pour synchroniser le texte." : "");
   afficherTexte();
   if (p) audio.src = p.fichier; else chargerVerset();
   surligner(); liste(); noterOuverture(dejaOuvert);
-  if ("mediaSession" in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: `${num}. ${tr}`, artist: p ? PROF.nom : DEMO.nom, album: "Révision du Coran" });
+  if ("mediaSession" in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: `${num}. ${tr}`, artist: p ? "" : DEMO.nom, album: "Révision du Coran" });
   if (jouer) lire();
 }
 function fermer() {
@@ -204,7 +203,6 @@ function allerVerset(i, jouer = true) {
   if (!cale()) return;
   i = Math.max(premier(), Math.min(i, versets().length - 1));
   if (seance) { if (seance.test || i < seance.a || i > seance.b) seance = null; else seance.nv = 0; }
-  tours = 0;
   placer(i, jouer);
 }
 function placer(i, jouer = true) {
@@ -223,7 +221,6 @@ audio.addEventListener("loadedmetadata", () => {
 
 /* ---------- Apprendre un passage : versets a à b, chacun rv fois, le tout rp fois (0 = sans fin) ---------- */
 function demarrerSeance(a, b, r, jouer = true) {
-  boucleV = false; tours = 0;
   seance = { a, b, rv: r.rv, rp: r.rp || Infinity, pause: r.pause, test: r.test, nv: 0, np: 0 };
   placer(a, jouer);
 }
@@ -242,6 +239,7 @@ function finVerset() {
     annulerAttente();
     if (fini) return finSeance();
     if (mode === "prof" && cible === v + 1 && !audio.paused) { v = cible; surligner(); }
+    else if (mode === "demo" && cible === v) { aSuivre = true; audio.currentTime = 0; lire(); etat(); }
     else placer(cible);
   };
   if (!s.pause) return suite();
@@ -255,7 +253,7 @@ function finSeance() {
   if (test) {
     if (mode === "demo" && v < versets().length - 1) placer(v + 1, false);
     toast("À vous : récitez la suite, puis touchez lecture pour vérifier", 5000);
-  } else toast("Passage terminé", 3000);
+  } else toast("Répétition terminée", 3000);
   etat();
 }
 function finSourate() {
@@ -265,14 +263,9 @@ function finSourate() {
     surligner(); lire();
   } else if (idx < 113) ouvrir(idx + 1);
 }
-function repeter() {
-  tours++;
-  audio.currentTime = mode === "demo" ? 0 : debutDe(v);
-  lire(); etat();
-}
+
 audio.onended = () => {
   if (calage) return;
-  if (boucleV) return repeter();
   if (seance) { if (!attente) finVerset(); return; }
   if (mode === "demo" && v < versets().length - 1) { v++; chargerVerset(); surligner(); lire(); }
   else finSourate();
@@ -282,9 +275,7 @@ setInterval(() => {
   if (idx < 0 || $("np").hidden || audio.paused || audio.seeking || aPlacer !== null) return;
   if (mode === "prof" && !calage && cale()) {
     const t = audio.currentTime;
-    if (boucleV && v >= 0) {
-      if (t >= finDe(v) - .02) repeter();
-    } else if (seance) {
+    if (seance) {
       if (t >= finDe(v) - .02) finVerset();
     } else {
       let n = -1;
@@ -342,10 +333,10 @@ function etat() {
   $("pos").textContent = !cale() ? n + " versets" : v < 0 ? (aBasmala(idx) ? "Basmala" : "Début") : `Verset ${v + 1} / ${n}`;
   $("tps").textContent = fmt(t) + " / " + fmt(d);
   $("vBoucleTxt").textContent = attente ? "À vous de réciter…"
-    : seance ? (seance.test ? "Écoutez bien…" : `Versets ${seance.a + 1} à ${seance.b + 1}, tour ${seance.np + 1}${seance.rp === Infinity ? "" : " / " + seance.rp}`)
-    : boucleV ? (tours ? `Verset répété ${tours} fois` : "Répétition activée") : "Répéter ce verset";
-  $("vBoucle").setAttribute("aria-pressed", boucleV || !!seance);
-  $("vBoucle").setAttribute("aria-label", seance ? $("vBoucleTxt").textContent + ". Toucher pour arrêter" : $("vBoucleTxt").textContent + (boucleV ? "" : " à l’infini"));
+    : !seance ? "Répéter" : seance.test ? "Écoutez bien…"
+    : (seance.a === seance.b ? `Verset ${seance.a + 1}` : `Versets ${seance.a + 1} à ${seance.b + 1}`) + (seance.rp === Infinity ? `, ${seance.np + 1}e fois` : `, ${seance.np + 1} sur ${seance.rp}`).replace(" 1e ", " 1re ");
+  $("vBoucleFin").hidden = !seance;
+  $("vBoucle").setAttribute("aria-pressed", !!seance);
   for (const b of ["vBoucle", "vPrec", "vSuiv"]) $(b).disabled = !cale();
   if (!audio.paused || !audio.seeking) suivrePage();
 }
@@ -367,9 +358,8 @@ $("sPrec").onclick = () => idx > 0 && ouvrir(idx - 1);
 $("vPrec").onclick = () => allerVerset(v - 1);
 $("vSuiv").onclick = () => allerVerset(v + 1);
 $("vBoucle").onclick = () => {
-  if (seance) { arreterSeance(); return toast("Répétition du passage arrêtée"); }
-  if (!boucleV && v < 0 && mode === "prof") allerVerset(0);
-  boucleV = !boucleV; tours = 0; etat();
+  if (seance) { arreterSeance(); return toast("Répétition arrêtée"); }
+  ouvrirRepeter();
 };
 $("sBoucle").onclick = () => { boucleS = !boucleS; majReglages(); };
 $("texte").onclick = e => {
@@ -405,12 +395,11 @@ $("barre").onclick = e => {
   if (mode === "demo") return allerVerset(Math.floor(f * versets().length));
   arreterSeance(); aSuivre = true;
   audio.currentTime = f * audio.duration;
-  if (boucleV) { boucleV = false; tours = 0; }
 };
 
 /* ---------- Calage : un appui au début de chaque verset ---------- */
 $("caler").onclick = () => {
-  arreterSeance(); calage = []; boucleV = false; v = -1;
+  arreterSeance(); calage = []; v = -1;
   $("lecteur").hidden = true; $("calage").hidden = false;
   audio.currentTime = 0; surligner(); majCalage(); lire();
 };

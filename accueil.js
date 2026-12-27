@@ -11,6 +11,8 @@ function reprise() {
   $("reprendre").textContent = ok ? `Reprendre : ${sourates[r[0]][1]}, verset ${r[1] + 1}` : "Commencer par Al-Fatiha";
   $("reprendre").onclick = () => { ouvrir(ok ? r[0] : 0); if (ok && r[1] > 0) allerVerset(r[1]); };
 }
+$("nomArabe").textContent = PROF.nomArabe;
+$("nomRecitateur").textContent = `Récitateur : ${PROF.nom}`;
 $("recitateur").textContent = PROF.accueil;
 $("recitateur").hidden = !PROF.accueil;
 $("credit").textContent = `Récitation : ${PROF.nom} (Al-Fatiha et Juz ‘Amma), ${DEMO.nom} pour les autres sourates (EveryAyah.com).`;
