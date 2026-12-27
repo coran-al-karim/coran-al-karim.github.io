@@ -59,6 +59,8 @@ const AR = {
   "Arrêter": "إيقاف",
   "Que répéter": "ماذا تكرّر",
   "Le verset {0}": "الآية {0}",
+  "Un verset": "آية واحدة",
+  "Numéro du verset": "رقم الآية",
   "Une partie": "مقطع",
   "Du verset": "من الآية",
   "Au verset": "إلى الآية",

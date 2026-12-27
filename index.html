@@ -97,7 +97,10 @@
   <div class="feuille-tete"><h2 id="dlgRepeterT">Répéter</h2><button data-fermer>Fermer</button></div>
   <section>
     <div class="segments grands" role="group" aria-label="Que répéter">
-      <button data-quoi="verset" id="quoiVerset"></button><button data-quoi="partie">Une partie</button><button data-quoi="sourate">Toute la sourate</button>
+      <button data-quoi="verset">Un verset</button><button data-quoi="partie">Une partie</button><button data-quoi="sourate">Toute la sourate</button>
+    </div>
+    <div class="champs partie" id="pUnBloc">
+      <label class="large">Numéro du verset <select id="pUn"></select></label>
     </div>
     <div class="champs partie" id="pChamps">
       <label>Du verset <select id="pDe"></select></label>
@@ -168,14 +171,14 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="auto"></audio>
 
-<script src="langue.js?v=20"></script>
+<script src="langue.js?v=23"></script>
 <script src="sourates.js"></script>
 <script src="quran.js"></script>
 <script src="audios.js?v=5"></script>
 <script src="mushaf.js?v=11"></script>
 <script src="tajwid.js?v=12"></script>
 <script src="app.js?v=22"></script>
-<script src="outils.js?v=22"></script>
+<script src="outils.js?v=23"></script>
 <script src="accueil.js?v=16"></script>
 </body>
 </html>

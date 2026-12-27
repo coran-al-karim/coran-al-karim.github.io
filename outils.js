@@ -26,7 +26,7 @@ function lierPassage(de, a) {
 lierPassage($("pDe"), $("pA"));
 lierPassage($("shDe"), $("shA"));
 
-/* ---------- Répéter : le verset en cours, une partie ou toute la sourate ; 1 fois, 3 fois ou à l'infini ---------- */
+/* ---------- Répéter : un verset au choix, une partie ou toute la sourate ; 1 fois, 3 fois ou à l'infini ---------- */
 const reglagesRepeter = () => {
   const r = { rv: 1, rp: 0, pause: 0, ...lirePref("repeter", {}) };
   return r;
@@ -35,13 +35,14 @@ let choix = { quoi: "verset", rp: 0 };
 function majRepeter() {
   for (const b of document.querySelectorAll("[data-quoi]")) b.setAttribute("aria-pressed", b.dataset.quoi === choix.quoi);
   for (const b of document.querySelectorAll("[data-fois]")) b.setAttribute("aria-pressed", +b.dataset.fois === choix.rp);
+  $("pUnBloc").hidden = choix.quoi !== "verset";
   $("pChamps").hidden = choix.quoi !== "partie";
   $("pVersetBloc").hidden = choix.quoi === "verset";
 }
 function ouvrirRepeter() {
   const ici = Math.max(0, v), r = reglagesRepeter();
   choix = { quoi: r.quoi || (r.partie ? "partie" : "verset"), rp: r.rp };
-  $("quoiVerset").textContent = T("Le verset {0}", ici + 1); $("quoiVerset").dataset.i = ici;
+  remplirVersets($("pUn"), ici);   // proposé d'office : le verset en cours
   remplirVersets($("pDe"), ici);
   remplirVersets($("pA"), Math.min(ici + 2, versets().length - 1));
   $("pVerset").value = r.rv; $("pPause").value = r.pause;
@@ -64,7 +65,7 @@ $("pGo").onclick = () => {
   $("dlgRepeter").close();
   if (r.quoi === "sourate") demarrerSeance(premier(), versets().length - 1, r);   // depuis la basmala
   else if (r.quoi === "partie") demarrerSeance(+$("pDe").value, +$("pA").value, r);
-  else demarrerSeance(+$("quoiVerset").dataset.i, +$("quoiVerset").dataset.i, { ...r, rv: 1 });
+  else demarrerSeance(+$("pUn").value, +$("pUn").value, { ...r, rv: 1 });
 };
 
 /* ---------- Réglages : vitesse et taille du texte ---------- */
