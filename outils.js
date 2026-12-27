@@ -59,7 +59,7 @@ $("pGo").onclick = () => {
 };
 
 /* ---------- Réglages : vitesse et taille du texte ---------- */
-let vitesse = lirePref("vitesse", 1), zoom = lirePref("zoom", 1), vue = lirePref("vue", "mushaf");
+let vitesse = lirePref("vitesse", 1), zoom = lirePref("zoom", 1), vue = lirePref("vue", "tajwid");
 function appliquerVitesse() { audio.defaultPlaybackRate = audio.playbackRate = vitesse; }
 appliquerVitesse();
 function majReglages() {
@@ -67,7 +67,8 @@ function majReglages() {
   for (const b of document.querySelectorAll("[data-zoom]")) b.setAttribute("aria-pressed", +b.dataset.zoom === zoom);
   $("sBoucle").setAttribute("aria-pressed", boucleS);
   for (const b of document.querySelectorAll("[data-vue]")) b.setAttribute("aria-pressed", b.dataset.vue === vue);
-  for (const e of document.querySelectorAll(".taille")) e.hidden = vue === "mushaf";
+  for (const e of document.querySelectorAll(".taille")) e.hidden = vue !== "texte";
+  $("legende").hidden = !enTajwid();
 }
 for (const b of document.querySelectorAll("[data-vue]")) b.onclick = () => {
   vue = b.dataset.vue; garder("vue", vue); secours = false; majReglages(); afficherTexte(); surligner();

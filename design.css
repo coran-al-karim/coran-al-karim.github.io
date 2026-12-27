@@ -130,6 +130,7 @@ h1{font:600 clamp(2.5rem,6.6vw,4.4rem)/1.03 var(--titre);margin:.12em 0 .35em}
 .fin{font-family:var(--arabe);font-size:.7em;color:var(--or-fonce);white-space:nowrap;line-height:0;padding-inline:.2em}
 .v.on .fin,.basmala.on{color:var(--encre)}
 /* Texte caché : rien n'est écrit, chaque verset apparaît une fois lu et reste ; un appui le montre avant */
+.cache .v:not(.vu) .t{visibility:hidden}
 .cache .v:not(.vu),.cache .v:not(.vu) .fin{color:transparent;-webkit-user-select:none;user-select:none}
 .np-bas{background:var(--vert);color:var(--page);padding:14px 18px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
 .np-bas>*{width:100%;max-width:520px;margin-inline:auto}
@@ -160,6 +161,9 @@ button:disabled{opacity:.45;cursor:default}
 .cercle{display:grid;place-items:center;width:44px;height:44px;border:1.5px solid var(--or);border-radius:50%;background:none;padding:0}
 .cercle[aria-pressed=true]{background:var(--or);color:var(--vert)}
 .controles button{flex:none}
+.legende{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 14px;font-size:.95rem}
+.legende li{display:flex;align-items:center;gap:9px}
+.legende li::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;background:var(--c)}
 /* Page du mushaf : quinze lignes, comme imprimées */
 .lecteur-ecran{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .page{position:relative}

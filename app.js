@@ -76,25 +76,64 @@ function liste() {
   if (!ul.children.length) ul.innerHTML = `<li class="vide">${T(mien && !q ? "Rien pour l’instant. Ouvrez une sourate, touchez « Outils », puis indiquez si elle est en cours ou apprise." : "Aucune sourate trouvée")}</li>`;
 }
 
-/* ---------- Pages du mushaf de Médine : 15 lignes, une police par page (Quran.com) ---------- */
+/* ---------- Pages du mushaf de Médine : 15 lignes, une police par page (Quran.com) ----------
+   Deux écritures : simple (mushaf.js) et avec les couleurs du tajwid (tajwid.js) */
 const pageDe = QURAN.map(() => []);   // pageDe[sourate][verset] = numéro de page, 1 à 604
 MUSHAF.forEach((p, n) => p.forEach(x => { pageDe[x[0] - 1][x[1] - 1] = n + 1; }));
 let secours = false;   // la police de la page n'a pas pu être chargée : texte simple
-const enMushaf = () => vue === "mushaf" && !secours;
-const polices = {};    // polices[n] : promesse, puis true une fois prête
+const enMushaf = () => vue !== "texte" && !secours;
+let format;            // police en couleurs que ce navigateur sait afficher ; null = aucune
+const enTajwid = () => vue === "tajwid" && format !== null;
+const adressePolice = (n, f) => `url(https://verses.quran.foundation/fonts/quran/hafs/${f ? "v4/" + f : "v2"}/woff2/p${n}.woff2)`;
+const famille = n => (enTajwid() ? "tajwid" : "mushaf") + n;
+const polices = {};    // polices[famille] : promesse, puis true une fois prête
 function chargerPolice(n) {
-  if (polices[n]) return polices[n];
-  const f = new FontFace("mushaf" + n, `url(https://verses.quran.foundation/fonts/quran/hafs/v2/woff2/p${n}.woff2)`);
-  return polices[n] = f.load().then(() => { document.fonts.add(f); polices[n] = true; }, e => { delete polices[n]; throw e; });
+  const k = famille(n);
+  if (polices[k]) return polices[k];
+  const f = new FontFace(k, adressePolice(n, enTajwid() && format));
+  return polices[k] = f.load().then(() => { document.fonts.add(f); polices[k] = true; }, e => { delete polices[k]; throw e; });
+}
+// On dessine la basmala hors écran : des points colorés prouvent que le navigateur sait afficher ce format
+async function detecterFormat() {
+  const c = document.createElement("canvas"); c.width = 600; c.height = 160;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  const SVG = "ot-svg/light";
+  for (const f of ["colrv1", SVG]) {
+    const p = new FontFace("essai-" + f.slice(0, 2), adressePolice(1, f));
+    await p.load(); document.fonts.add(p);
+    g.clearRect(0, 0, 600, 160); g.textAlign = "center"; g.font = "60px essai-" + f.slice(0, 2); g.fillText(BASMALA, 300, 100);
+    const d = g.getImageData(0, 0, 600, 160).data;
+    document.fonts.delete(p);
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 90) return format = f;
+  }
+  if (window.CSS?.supports?.("font-tech(color-SVG)")) return format = SVG;
+  format = null;
+  toast(T("Ce navigateur ne sait pas afficher les couleurs du tajwid"), 4000);
+}
+// Versets d'une page : [sourate, verset, ligne, nombre de signes, ligne, nombre...]
+function versetsPage(n) {
+  if (!enTajwid()) return MUSHAF[n - 1];
+  const parLigne = TAJWID[n - 1];
+  let l = 0, reste = 0;
+  return MUSHAF[n - 1].map(([s, ver, ...m]) => {
+    const r = [s, ver];
+    for (let nb = m.reduce((a, x, k) => a + (k % 2 ? x : 0), 0); nb;) {
+      while (!reste) reste = parLigne[l++];
+      const pris = Math.min(nb, reste);
+      r.push(l, pris); nb -= pris; reste -= pris;
+    }
+    return r;
+  });
 }
 const signes = (debut, n) => String.fromCharCode(...Array.from({ length: n }, (_, k) => debut + k));
 const SIGNE1 = 0xFC41, BASMALA = signes(SIGNE1, MUSHAF[0][0][3] - 1);   // le verset 1 d'Al-Fatiha, sans son numéro
 let dessin = 0;
 function dessinerPage(n, anime) {
-  const moi = ++dessin, attendues = [n, 1].filter(k => polices[k] !== true);
-  if (!attendues.length) return poserPage(n, anime);
+  const moi = ++dessin, detecter = enTajwid() && !format, attendues = [n, 1].filter(k => polices[famille(k)] !== true);
+  if (!detecter && !attendues.length) return poserPage(n, anime);
   $("flux").style.opacity = .25;
-  Promise.all(attendues.map(chargerPolice)).then(() => { if (moi === dessin && enMushaf()) poserPage(n, anime); }, () => {
+  const pret = detecter ? detecterFormat() : Promise.all(attendues.map(chargerPolice));
+  pret.then(() => { if (moi === dessin && enMushaf()) detecter ? dessinerPage(n, anime) : poserPage(n, anime); }, () => {
     if (moi !== dessin || !enMushaf()) return;
     secours = true; afficherTexte(); surligner();
     toast(T("Page du mushaf indisponible sans Internet : texte simple"), 4000);
@@ -104,23 +143,23 @@ function poserPage(n, anime) {
   const f = $("flux"), nl = n < 3 ? 8 : 15, lignes = Array.from({ length: nl + 1 }, () => "");
   const titre = s => `<span class="cartouche">سورة ${sourates[s][3]}</span>`;
   let c = SIGNE1;
-  for (const [num, ver, ...m] of MUSHAF[n - 1]) {
+  for (const [num, ver, ...m] of versetsPage(n)) {
     const s = num - 1, i = ver - 1;
     if (!i) {   // début de sourate : son titre, puis la basmala
       const b = aBasmala(s) ? 1 : 0;
-      if (b) lignes[m[0] - 1] = `<span class="v basmala" data-s="${s}" data-i="-1" style="font-family:mushaf1">${BASMALA}</span>`;
+      if (b) lignes[m[0] - 1] = `<span class="v basmala" data-s="${s}" data-i="-1" style="font-family:${famille(1)}"><span class="t">${BASMALA}</span></span>`;
       if (m[0] - 1 - b >= 1) lignes[m[0] - 1 - b] = titre(s);
     }
     for (let k = 0; k < m.length; k += 2) {
       const fin = k + 2 === m.length, nb = m[k + 1] - fin;
-      lignes[m[k]] += `<span class="v" data-s="${s}" data-i="${i}">${signes(c, nb)}${fin ? `<span class="fin">${signes(c + nb, 1)}</span>` : ""}</span>`;
+      lignes[m[k]] += `<span class="v" data-s="${s}" data-i="${i}"><span class="t">${signes(c, nb)}${fin ? `<span class="fin">${signes(c + nb, 1)}</span>` : ""}</span></span>`;
       c += m[k + 1];
     }
   }
-  const suite = MUSHAF[n]?.[0];   // titre écrit au bas de la page, la sourate commence à la suivante
+  const suite = n < 604 && versetsPage(n + 1)[0];   // titre écrit au bas de la page, la sourate commence à la suivante
   if (suite && suite[1] === 1 && suite[2] === 2 && aBasmala(suite[0] - 1)) lignes[nl] = titre(suite[0] - 1);
   f.innerHTML = lignes.slice(1).map(l => `<div class="ligne"><span>${l}</span></div>`).join("");
-  f.style.fontFamily = "mushaf" + n; f.style.opacity = "";
+  f.style.fontFamily = famille(n); f.style.opacity = "";
   f.classList.remove("arrive"); if (anime) { void f.offsetWidth; f.classList.add("arrive"); }
   $("texteLu").textContent = MUSHAF[n - 1].map(x => QURAN[x[0] - 1][x[1] - 1] + " " + chiffres(x[1])).join(" ");
   ajusterPage(nl); marquer(); allumer();

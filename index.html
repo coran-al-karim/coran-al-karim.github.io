@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Amiri+Quran&family=Amiri:wght@700&family=Reem+Kufi:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="design.css?v=11">
+<link rel="stylesheet" href="design.css?v=12">
 </head>
 <body>
 <div id="accueil">
@@ -152,8 +152,18 @@
     </div>
     <p class="etiquette">Affichage</p>
     <div class="segments" role="group" aria-label="Affichage">
-      <button data-vue="mushaf">Page du mushaf</button><button data-vue="texte">Grand texte</button>
+      <button data-vue="tajwid">Tajwid en couleur</button><button data-vue="mushaf">Page simple</button><button data-vue="texte">Grand texte</button>
     </div>
+    <ul class="legende" id="legende">
+      <li style="--c:#09b000">Ghunna et ikhfa : nasillement</li>
+      <li style="--c:#2fadff">Qalqala : rebond de la lettre</li>
+      <li style="--c:#3f48e6">Tafkhim : lettre emphatique</li>
+      <li style="--c:#ce9e00">Madd de 2 temps</li>
+      <li style="--c:#ff7b00">Madd de 2, 4 ou 6 temps</li>
+      <li style="--c:#f40000">Madd de 4 ou 5 temps</li>
+      <li style="--c:#b50000">Madd de 6 temps</li>
+      <li style="--c:#9fa5a5">Lettre qui ne se prononce pas</li>
+    </ul>
     <p class="etiquette taille">Taille du texte</p>
     <div class="segments taille" role="group" aria-label="Taille du texte">
       <button data-zoom="0.85">Petite</button><button data-zoom="1">Normale</button><button data-zoom="1.2">Grande</button><button data-zoom="1.45">Très grande</button>
@@ -185,9 +195,10 @@
 <script src="quran.js"></script>
 <script src="audios.js?v=5"></script>
 <script src="mushaf.js?v=11"></script>
-<script src="langue.js?v=11"></script>
-<script src="app.js?v=11"></script>
-<script src="outils.js?v=11"></script>
+<script src="tajwid.js?v=12"></script>
+<script src="langue.js?v=12"></script>
+<script src="app.js?v=12"></script>
+<script src="outils.js?v=12"></script>
 <script src="accueil.js?v=7"></script>
 </body>
 </html>
