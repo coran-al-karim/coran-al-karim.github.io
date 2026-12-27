@@ -1,6 +1,6 @@
 :root{
   --vert:#0b332c; --vert2:#17513f; --vert3:#2b6b57; --or:#e2bd72; --or-fonce:#7d5915;
-  --page:#fffaf0; --creme:#f4ecd9; --encre:#12302a; --doux:#51625a; --trait:#ddcfb0; --eclat:#cfe5d2;
+  --page:#fffaf0; --creme:#f4ecd9; --encre:#12302a; --doux:#51625a; --trait:#ddcfb0; --eclat:#cfe5d2; --lu:#93d6a6;
   --latin:"Alegreya Sans","Segoe UI",sans-serif;
   --titre:"Reem Kufi","Alegreya Sans","Segoe UI",sans-serif;
   --arabe:"Amiri","Scheherazade New","Traditional Arabic",serif;
@@ -62,12 +62,17 @@ h1{font:600 clamp(2.5rem,6.6vw,4.4rem)/1.03 var(--titre);margin:.12em 0 .35em}
 .np-titres .voix{font-size:.9rem;color:#c3d6cc}
 .rond{width:46px;height:46px;border-radius:50%;border:0;background:var(--vert2);display:grid;place-items:center}
 .petit{justify-self:end;min-height:44px;border-radius:22px;border:0;background:var(--vert2);padding:0 14px;font-size:.95rem}
-.page{margin:14px;padding:6px;background:var(--page);border:2px solid #b98d3e;border-radius:18px;box-shadow:0 6px 22px rgba(11,51,44,.18)}
-.texte{height:100%;overflow:hidden auto;align-content:safe center;padding:12px clamp(12px,3vw,36px) 28px;border:1px solid #d9bd83;border-radius:12px;text-align:center;font-family:var(--coran);font-size:clamp(1.65rem,5.6vw,2.3rem);line-height:2.35;overscroll-behavior:contain}
+.page{display:flex;flex-direction:column;margin:14px;padding:6px;background:var(--page);border:2px solid #b98d3e;border-radius:18px;box-shadow:0 6px 22px rgba(11,51,44,.18)}
+.texte{--gouttiere:90px;flex:1;min-height:0;overflow:hidden;overflow:clip;align-content:center;touch-action:pan-y pinch-zoom;padding:8px clamp(12px,3vw,36px);border:1px solid #d9bd83;border-radius:12px;text-align:center;font-family:var(--coran);font-size:clamp(1.65rem,5.6vw,2.3rem);line-height:2.35}
+.flux{isolation:isolate;column-count:1;column-gap:var(--gouttiere);column-fill:auto;transition:transform .45s ease}
+.pages{display:flex;align-items:center;justify-content:space-between;font-size:.95rem;color:var(--doux);font-variant-numeric:tabular-nums lining-nums}
+.pages button{min-height:40px;padding:0 14px;border:0;border-radius:20px;background:none;color:var(--vert);font-weight:700}
+.pages button:not(:disabled):hover{background:var(--creme)}
 .basmala{display:table;margin:0 auto 4px;color:var(--or-fonce)}
-.v{border-radius:8px;padding:.1em .16em;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .25s}
-.v.on{background:var(--eclat)}
-.fin{font-family:var(--arabe);font-size:.7em;color:var(--or-fonce);white-space:nowrap;padding-inline:.2em}
+.v{position:relative;z-index:1;border-radius:8px;padding:.1em .16em;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .25s}
+.v.on{background:var(--lu);z-index:0}
+.fin{font-family:var(--arabe);font-size:.7em;color:var(--or-fonce);white-space:nowrap;line-height:0;padding-inline:.2em}
+.v.on .fin,.basmala.on{color:var(--encre)}
 .np-bas{background:var(--vert);color:var(--page);padding:14px 18px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
 .np-bas>*{width:100%;max-width:520px;margin-inline:auto}
 .msg,.aide{margin-block:0;font-size:1rem;text-align:center;color:var(--or)}
@@ -121,7 +126,8 @@ button:disabled{opacity:.45;cursor:default}
   .np-titres h2{font-size:1.45rem;line-height:1.35}
   .np-titres p{font-size:.92rem;line-height:1.2}
   .page{margin:7px;padding:4px}
-  .texte{padding-block:4px 14px;line-height:2.15}
+  .texte{padding-block:4px;line-height:2.15}
+  .pages button{min-height:34px}
   .np-bas{gap:2px;padding-top:8px;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
   .boucle{min-height:44px}
   .temps{margin-top:-4px}
@@ -137,6 +143,7 @@ button:disabled{opacity:.45;cursor:default}
   .rond,.petit{grid-row:auto}
   .page{grid-area:page;width:auto;margin:8px calc(8px + env(safe-area-inset-right,0px)) 8px 8px}
   .np-bas{grid-area:bas;overflow-y:auto;justify-content:center;gap:4px;padding:2px 12px calc(4px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}
+  .texte{font-size:1.75rem}
   .np-bas .second{flex-wrap:nowrap}
   .second button{flex:1 1 auto;padding:0 4px;font-size:.88rem}
   .grand{min-height:64px}

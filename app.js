@@ -12,7 +12,8 @@ let v = 0;           // verset en cours (0 = premier) ; -1 = avant le verset 1 (
 let mode = "demo";
 let boucleV = false, boucleS = false, tours = 0;
 let calage = null;   // débuts notés pendant le calage
-let aDefiler = true, filtre = "tout";
+let aSuivre = true, filtre = "tout";
+let page = 0, nbPages = 1, parts = {};   // parts[verset] = [[page, part du verset lue sur cette page], ...]
 
 const ICONE = {
   play: '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',
@@ -63,7 +64,7 @@ function liste() {
 
 /* ---------- Texte ---------- */
 function afficherTexte() {
-  const t = $("texte");
+  const t = $("flux");
   t.innerHTML = "";
   if (aBasmala(idx)) {
     const b = document.createElement("span");
@@ -78,21 +79,77 @@ function afficherTexte() {
     s.appendChild(f);
     t.append(s, " ");
   });
-  t.scrollTop = 0;
+  aSuivre = true; page = 0;
+  paginer();
+}
+// Le texte coule dans des colonnes de la taille du cadre : une colonne = une page
+function paginer() {
+  if (idx < 0 || $("np").hidden) return;
+  // Une petite sourate qui déborde à peine est légèrement réduite pour tenir sur une page
+  const tailles = versets().length <= 12 ? [1, .92, .84, .76] : [1];
+  if (!tailles.some(k => decouper(k) === 1)) decouper(1);
+  if (nbPages === 1) $("flux").style.height = "auto";
+  montrerPage(aSuivre ? pageLue() : page, false);
+}
+function decouper(taille) {
+  const f = $("flux"), cadre = $("texte");
+  f.style.fontSize = taille + "em";
+  const css = getComputedStyle(cadre), ligne = parseFloat(getComputedStyle(f).lineHeight);
+  const h = cadre.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+  f.style.height = Math.max(1, Math.floor(h / ligne)) * ligne + 2 + "px";
+  const z = f.getBoundingClientRect(), pas = z.width + parseFloat(getComputedStyle(f).columnGap);
+  parts = {}; nbPages = 1;
+  for (const el of f.children) {
+    const larg = new Map(); let total = 0;
+    for (const r of el.getClientRects()) {
+      const p = Math.max(0, Math.floor((z.right - (r.left + r.right) / 2) / pas));
+      larg.set(p, (larg.get(p) || 0) + r.width); total += r.width;
+      nbPages = Math.max(nbPages, p + 1);
+    }
+    parts[el.dataset.i] = [...larg].map(([p, l]) => [p, l / total]);
+  }
+  return nbPages;
+}
+// Page où se trouve la récitation ; un long verset peut en couvrir plusieurs
+function pageLue() {
+  const l = parts[v] || [[0, 1]];
+  if (l.length < 2) return l[0][0];
+  const t = audio.currentTime || 0;
+  let part = 0;
+  if (mode === "demo") part = audio.duration ? t / audio.duration : 0;
+  else if (v >= 0 && cale()) part = (t - debutDe(v)) / (finDe(v) - debutDe(v));
+  let cumul = 0;
+  for (const [p, x] of l) { cumul += x; if (part < cumul) return p; }
+  return l[l.length - 1][0];
+}
+function montrerPage(p, anime = true) {
+  page = Math.max(0, Math.min(p, nbPages - 1));
+  const f = $("flux");
+  f.style.transition = anime ? "" : "none";
+  f.style.transform = `translateX(calc(${page} * (100% + var(--gouttiere))))`;
+  clearTimeout(montrerPage.t);   // si le navigateur a gelé son animation, on termine sans elle
+  montrerPage.t = setTimeout(() => { f.style.transition = "none"; }, 600);
+  $("pages").style.visibility = nbPages > 1 ? "" : "hidden";
+  $("pageNum").textContent = `Page ${page + 1} / ${nbPages}`;
+  $("pgSuiv").disabled = page >= nbPages - 1;
+  $("pgPrec").disabled = page <= 0;
+}
+function suivrePage() {
+  if (!aSuivre) return;
+  const p = pageLue();
+  if (p !== page) montrerPage(p);
+}
+// Page tournée à la main : on laisse lire, puis on revient à la récitation
+function tournerPage(sens) {
+  if (page + sens < 0 || page + sens >= nbPages) return;
+  aSuivre = false; clearTimeout(tournerPage.t);
+  tournerPage.t = setTimeout(() => { aSuivre = true; if (!audio.paused) suivrePage(); }, 6000);
+  montrerPage(page + sens);
 }
 function surligner() {
   $("texte").querySelector(".v.on")?.classList.remove("on");
   const el = cale() || calage ? $("texte").querySelector(`.v[data-i="${v}"]`) : null;
-  if (el) {
-    el.classList.add("on");
-    if (aDefiler) {
-      const t = $("texte"), r = el.getBoundingClientRect(), z = t.getBoundingClientRect();
-      const marge = r.height < z.height * .6 ? (z.height - r.height) / 3 : 12;
-      const dist = r.top - z.top - marge;
-      const doux = Math.abs(dist) < z.height * 1.5 && !matchMedia("(prefers-reduced-motion:reduce)").matches;
-      t.scrollTo({ top: t.scrollTop + dist, behavior: doux ? "smooth" : "auto" });
-    }
-  }
+  if (el) el.classList.add("on");
   if (cale() && !calage) try { localStorage.setItem("reprise", JSON.stringify([idx, Math.max(0, v)])); } catch {}
   etat();
 }
@@ -125,7 +182,7 @@ function lire() {
 function allerVerset(i, jouer = true) {
   if (!cale()) return;
   v = Math.max(premier(), Math.min(i, versets().length - 1));
-  tours = 0;
+  tours = 0; aSuivre = true;
   if (mode === "demo") chargerVerset(); else audio.currentTime = debutDe(v);
   surligner();
   if (jouer) lire();
@@ -190,6 +247,7 @@ function etat() {
   $("vBoucle").setAttribute("aria-pressed", boucleV);
   $("sBoucle").setAttribute("aria-pressed", boucleS);
   for (const b of ["vBoucle", "vPrec", "vSuiv"]) $(b).disabled = !cale();
+  if (!audio.paused || !audio.seeking) suivrePage();
 }
 function toast(m) {
   $("toast").textContent = m; $("toast").classList.add("show");
@@ -213,10 +271,28 @@ $("texte").onclick = e => {
   const s = e.target.closest(".v");
   if (s && !calage && !getSelection().toString()) allerVerset(+s.dataset.i);
 };
-// Si on fait défiler le texte à la main, on suspend le suivi quelques secondes
-for (const ev of ["wheel", "touchmove"]) $("texte").addEventListener(ev, () => {
-  aDefiler = false; clearTimeout(liste.t); liste.t = setTimeout(() => aDefiler = true, 5000);
-}, { passive: true });
+// Tourner les pages : boutons, glissement du doigt, molette, flèches du clavier (sens de lecture arabe)
+$("pgSuiv").onclick = () => tournerPage(1);
+$("pgPrec").onclick = () => tournerPage(-1);
+{
+  const t = $("texte"); let x0 = null, y0 = 0, molette = 0;
+  t.addEventListener("touchstart", e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+  t.addEventListener("touchend", e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) tournerPage(dx > 0 ? 1 : -1);
+  }, { passive: true });
+  t.addEventListener("wheel", e => {
+    if (Date.now() - molette < 450 || Math.abs(e.deltaY) < 8) return;
+    molette = Date.now(); tournerPage(e.deltaY > 0 ? 1 : -1);
+  }, { passive: true });
+  t.addEventListener("keydown", e => {
+    const s = { ArrowLeft: 1, PageDown: 1, ArrowRight: -1, PageUp: -1 }[e.key];
+    if (s) { e.preventDefault(); tournerPage(s); }
+  });
+  new ResizeObserver(paginer).observe(t);
+  document.fonts?.addEventListener("loadingdone", paginer);
+}
 $("barre").onclick = e => {
   if (!audio.duration) return;
   const r = $("barre").getBoundingClientRect(), f = Math.max(0, Math.min(.999, (e.clientX - r.left) / r.width));

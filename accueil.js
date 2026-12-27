@@ -13,6 +13,6 @@ function reprise() {
 }
 $("recitateur").textContent = PROF.accueil;
 $("recitateur").hidden = !PROF.accueil;
-$("credit").textContent = `Récitation : ${DEMO.nom}, EveryAyah.com.`;
+$("credit").textContent = `Récitation : ${PROF.nom} (Al-Fatiha et Juz ‘Amma), ${DEMO.nom} pour les autres sourates (EveryAyah.com).`;
 reprise();
 liste();

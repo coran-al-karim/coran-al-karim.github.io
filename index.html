@@ -8,7 +8,7 @@
 <title>Révision du Coran</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Amiri+Quran&family=Amiri:wght@700&family=Reem+Kufi:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="design.css">
+<link rel="stylesheet" href="design.css?v=3">
 </head>
 <body>
 <div id="accueil">
@@ -50,7 +50,10 @@
     <button class="petit" id="caler" hidden>Caler</button>
   </header>
 
-  <div class="page"><div class="texte" id="texte" dir="rtl" lang="ar" tabindex="0" aria-label="Texte de la sourate"></div></div>
+  <div class="page">
+    <div class="texte" id="texte" dir="rtl" lang="ar" tabindex="0" aria-label="Texte de la sourate"><div class="flux" id="flux"></div></div>
+    <div class="pages" id="pages"><button id="pgSuiv">‹ Suivante</button><span id="pageNum"></span><button id="pgPrec">Précédente ›</button></div>
+  </div>
 
   <footer class="np-bas" id="lecteur">
     <p class="msg" id="msg" role="status" hidden></p>
@@ -87,8 +90,8 @@
 
 <script src="sourates.js"></script>
 <script src="quran.js"></script>
-<script src="audios.js"></script>
-<script src="app.js"></script>
-<script src="accueil.js"></script>
+<script src="audios.js?v=3"></script>
+<script src="app.js?v=3"></script>
+<script src="accueil.js?v=3"></script>
 </body>
 </html>
