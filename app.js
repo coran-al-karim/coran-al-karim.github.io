@@ -384,7 +384,8 @@ audio.addEventListener("loadedmetadata", () => {
 
 /* ---------- Apprendre un passage : versets a à b, chacun rv fois, le tout rp fois (0 = sans fin) ---------- */
 function demarrerSeance(a, b, r, jouer = true) {
-  seance = { a, b, rv: r.rv, rp: r.rp || Infinity, pause: r.pause, nv: 0, np: 0 };
+  // « 1 fois » : récité, puis répété encore une fois
+  seance = { a, b, rv: r.rv, rp: r.rp === 1 ? 2 : r.rp || Infinity, pause: r.pause, nv: 0, np: 0 };
   placer(a, jouer);
 }
 function arreterSeance() { annulerAttente(); seance = null; etat(); }
