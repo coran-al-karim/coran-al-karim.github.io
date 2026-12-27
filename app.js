@@ -28,9 +28,10 @@ const premier = () => mode === "demo" && aBasmala(idx) ? -1 : 0;
 function calageLocal(num) {
   try { return JSON.parse(localStorage.getItem("calage-" + num)); } catch { return null; }
 }
+const illisibles = new Set();   // sourates dont l'enregistrement ne se lit pas sur cet appareil
 function prof(num = idx + 1) {
   const p = AUDIOS_PROF[num];
-  if (!p) return null;
+  if (!p || illisibles.has(num)) return null;
   const debuts = calageLocal(num) || p.debuts || [];
   const cale = debuts.length === QURAN[num - 1].length;
   return { fichier: p.fichier, debuts, fin: p.fin, cale };
@@ -166,7 +167,11 @@ setInterval(() => {
 audio.onplay = audio.onpause = audio.onloadedmetadata = audio.onseeked = () => etat();
 audio.onerror = () => {
   if (idx < 0) return;
-  message(mode === "demo" ? "La récitation a besoin d’Internet. Vérifiez la connexion puis relancez." : "Impossible de lire le fichier audio de cette sourate.");
+  if (mode === "prof") {
+    illisibles.add(idx + 1);
+    ouvrir(idx);
+    toast("Enregistrement illisible ici : récitation d’" + DEMO.nom);
+  } else message("La récitation a besoin d’Internet. Vérifiez la connexion puis relancez.");
 };
 audio.onplaying = () => { if (cale()) message(""); };
 
