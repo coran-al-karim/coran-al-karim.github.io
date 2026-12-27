@@ -108,7 +108,7 @@ function ouvrir(i) {
   $("sousTitre").textContent = `${num}. ${tr}, ${fr}`;
   $("voix").textContent = "Récitation : " + (p ? PROF.nom : DEMO.nom);
   $("np").hidden = false; document.body.style.overflow = "hidden"; $("calage").hidden = true; $("lecteur").hidden = false;
-  $("caler").hidden = !p;
+  $("caler").hidden = !p || !["localhost", ""].includes(location.hostname);   // outil de réglage, pas pour les élèves
   message(p && !p.cale ? "Cette sourate n’est pas encore calée : touchez « Caler » pour synchroniser le texte." : "");
   afficherTexte();
   if (p) audio.src = p.fichier; else chargerVerset();

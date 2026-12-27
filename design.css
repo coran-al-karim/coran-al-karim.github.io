@@ -115,10 +115,30 @@ button:disabled{opacity:.45;cursor:default}
   .second{flex-wrap:wrap}
   .second button{flex:1 1 45%}
 }
+/* Petit téléphone */
 @media (max-height:640px) and (max-width:899px){
-  .voix,#lecteur .second{display:none}
-  .np-bas{gap:4px;padding-top:8px}
-  .play{width:54px;height:54px}
+  .np-head{padding-block:calc(2px + env(safe-area-inset-top,0px)) 5px}
+  .np-titres h2{font-size:1.45rem;line-height:1.35}
+  .np-titres p{font-size:.92rem;line-height:1.2}
+  .page{margin:7px;padding:4px}
+  .texte{padding-block:4px 14px;line-height:2.15}
+  .np-bas{gap:2px;padding-top:8px;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
+  .boucle{min-height:44px}
+  .temps{margin-top:-4px}
+  .play{width:52px;height:52px}
   .mini{width:44px;height:44px}
+}
+/* Téléphone couché : commandes à gauche, texte à droite */
+@media (max-height:500px) and (min-width:540px){
+  .np{grid-template:"tete page" auto "bas page" minmax(0,1fr) / minmax(270px,40%) minmax(0,1fr)}
+  .np-head{grid-area:tete;border:0;grid-template-columns:46px 1fr auto;gap:6px;padding:6px 10px 2px calc(10px + env(safe-area-inset-left,0px))}
+  .np-titres{grid-column:auto;margin:0}
+  .np-titres h2{font-size:1.35rem;line-height:1.3}
+  .rond,.petit{grid-row:auto}
+  .page{grid-area:page;width:auto;margin:8px calc(8px + env(safe-area-inset-right,0px)) 8px 8px}
+  .np-bas{grid-area:bas;overflow-y:auto;justify-content:center;gap:4px;padding:2px 12px calc(4px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}
+  .np-bas .second{flex-wrap:nowrap}
+  .second button{flex:1 1 auto;padding:0 4px;font-size:.88rem}
+  .grand{min-height:64px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
