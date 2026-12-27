@@ -152,10 +152,15 @@ button:disabled{opacity:.45;cursor:default}
 .plein{width:0;background:var(--or)}
 .point{position:absolute;top:13px;left:0;width:16px;height:16px;border-radius:50%;background:var(--or);transform:translate(-50%,-50%)}
 .temps{display:flex;justify-content:space-between;font-size:.95rem;font-variant-numeric:tabular-nums lining-nums}
-.controles{display:flex;justify-content:center;align-items:center;gap:26px}
+.controles{display:flex;justify-content:center;align-items:center;gap:12px}
 .mini{width:52px;height:52px;border-radius:50%;border:0;background:var(--vert2);display:grid;place-items:center}
 .play{width:68px;height:68px;border-radius:50%;border:0;background:var(--or);color:var(--vert);display:grid;place-items:center}
 .play svg{width:32px;height:32px;fill:currentColor}
+.controles .saut{flex:1 1 0;min-height:44px;border:0;border-radius:14px;background:none;color:#d6e4dc;font-size:.9rem;line-height:1.2;padding:0 2px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1.5px solid var(--or);border-radius:24px;background:none;font-weight:700;font-size:1rem;line-height:1.2;padding:4px 8px}
+.actions [aria-pressed=true]{background:var(--or);color:var(--vert)}
+[aria-pressed=true] .barre-oeil{display:none}
 .second{display:flex;justify-content:space-between;gap:4px}
 .second button{min-height:44px;border:0;border-radius:22px;background:none;font-size:.93rem;line-height:1.15;padding:0 8px;color:#d6e4dc}
 .second [aria-pressed=true]{background:var(--or);color:var(--vert);font-weight:700}
@@ -200,6 +205,7 @@ button:disabled{opacity:.45;cursor:default}
   .temps{margin-top:-4px}
   .play{width:52px;height:52px}
   .mini{width:44px;height:44px}
+  .actions button{min-height:44px}
 }
 /* Téléphone couché : commandes à gauche, texte à droite */
 @media (max-height:500px) and (min-width:540px){
@@ -211,6 +217,9 @@ button:disabled{opacity:.45;cursor:default}
   .page{grid-area:page;width:auto;margin:8px calc(8px + env(safe-area-inset-right,0px)) 8px 8px}
   .np-bas{grid-area:bas;overflow-y:auto;justify-content:center;gap:4px;padding:2px 12px calc(4px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}
   .texte{font-size:1.75rem}
+  .controles{gap:7px}
+  .controles .saut{font-size:.78rem;padding:0}
+  .actions button{gap:6px;font-size:.92rem;padding:4px 6px}
   .np-bas .second{flex-wrap:nowrap}
   .second button{flex:1 1 auto;padding:0 4px;font-size:.88rem}
   .grand{min-height:64px}

@@ -38,7 +38,7 @@ const AR = {
   "Cacher le texte": "إخفاء النص",
   "Montrer le texte": "إظهار النص",
   "Partager": "مشاركة",
-  "Touchez un verset pour le voir": "المس الآية لتراها",
+  "Chaque verset réapparaît une fois lu. Touchez-le pour le voir avant.": "تظهر كل آية بعد تلاوتها. المسها لتراها قبل ذلك.",
   "Enregistrement illisible ici : récitation d’{0}": "تعذّر تشغيل التسجيل هنا، التلاوة بصوت {0}",
   "La récitation a besoin d’Internet. Vérifiez la connexion puis relancez.": "التلاوة تحتاج إلى الإنترنت. تحقّق من الاتصال ثم أعد التشغيل.",
   "Versets {0} à {1} à apprendre : touchez lecture.": "للحفظ: من الآية {0} إلى الآية {1}. المس زر التشغيل.",
@@ -168,7 +168,7 @@ function choisirLangue(l) {
   try { localStorage.setItem("langue", l); } catch {}
   traduirePage();
   accueilTextes(); reprise(); liste(); majRec();
-  $("cacher").textContent = T(cache ? "Montrer le texte" : "Cacher le texte");
+  $("cacherTxt").textContent = T(cache ? "Montrer le texte" : "Cacher le texte");
   if (idx >= 0) { entete(); message(""); delete $("play").dataset.i; etat(); paginer(); }
 }
 for (const b of document.querySelectorAll(".langues [data-langue]")) b.onclick = () => choisirLangue(b.dataset.langue);

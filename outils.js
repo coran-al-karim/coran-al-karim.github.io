@@ -81,12 +81,16 @@ function cacherTexte(oui) {
   $("texte").classList.toggle("cache", oui);
   for (const e of $("flux").querySelectorAll(".vu")) e.classList.remove("vu");
   $("cacher").setAttribute("aria-pressed", oui);
-  $("cacher").textContent = T(oui ? "Montrer le texte" : "Cacher le texte");
+  $("cacherTxt").textContent = T(oui ? "Montrer le texte" : "Cacher le texte");
 }
 $("cacher").onclick = () => {
   cacherTexte(!cache);
-  if (cache) toast(T("Touchez un verset pour le voir"), 3200);
+  if (cache) toast(T("Chaque verset réapparaît une fois lu. Touchez-le pour le voir avant."), 4500);
 };
+// Texte caché : un verset réapparaît quand sa récitation est finie
+function montrerVerset(i, oui = true) {
+  if (cache) $("flux").querySelector(`.v[data-i="${i}"]`)?.classList.toggle("vu", oui);
+}
 // Un verset au hasard est récité, puis l'élève continue de mémoire
 function interroger() {
   cacherTexte(true);

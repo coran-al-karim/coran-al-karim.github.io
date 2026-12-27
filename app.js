@@ -151,7 +151,13 @@ function montrerPage(p, anime = true) {
 function suivrePage() {
   if (!aSuivre) return;
   const p = pageLue();
-  if (p !== page) montrerPage(p);
+  if (p === page) { suivrePage.d = 0; return; }
+  if (cache && p === page + 1 && !audio.paused) {   // texte caché : le temps de voir le verset qui vient de réapparaître
+    suivrePage.d = suivrePage.d || Date.now() + 1800;
+    if (Date.now() < suivrePage.d) return;
+  }
+  suivrePage.d = 0;
+  montrerPage(p);
 }
 // Page tournée à la main : on laisse lire, puis on revient à la récitation
 function tournerPage(sens) {
@@ -246,6 +252,11 @@ function finVerset() {
   }
   const suite = () => {
     annulerAttente();
+    montrerVerset(v);
+    if (!fini && cible !== v) {   // la partie recommence : on la cache de nouveau, sauf le verset qui vient d'être lu
+      if (cible < v) for (let i = s.a; i < v; i++) montrerVerset(i, false);
+      montrerVerset(cible, false);
+    }
     if (fini) return finSeance();
     if (mode === "prof" && cible === v + 1 && !audio.paused) { v = cible; surligner(); }
     else if (mode === "demo" && cible === v) { aSuivre = true; audio.currentTime = 0; lire(); etat(); }
@@ -267,15 +278,21 @@ function finSeance() {
 }
 function finSourate() {
   if (boucleS) {
+    if (cache) cacherTexte(true);
     v = premier();
     if (mode === "demo") chargerVerset(); else audio.currentTime = 0;
     surligner(); lire();
-  } else if (idx < 113) ouvrir(idx + 1);
+  } else if (idx < 113) {
+    if (!cache) return ouvrir(idx + 1);
+    const i = idx;   // texte caché : le dernier verset reste visible un instant
+    setTimeout(() => { if (idx === i && audio.ended && !$("np").hidden) ouvrir(i + 1); }, 2500);
+  }
 }
 
 audio.onended = () => {
   if (calage) return;
   if (seance) { if (!attente) finVerset(); return; }
+  montrerVerset(v);
   if (mode === "demo" && v < versets().length - 1) { v++; chargerVerset(); surligner(); lire(); }
   else finSourate();
 };
@@ -290,7 +307,7 @@ setInterval(() => {
       let n = -1;
       const d = prof().debuts;
       while (n + 1 < d.length && t >= d[n + 1] - .02) n++;
-      if (n !== v) { v = n; surligner(); }
+      if (n !== v) { if (n === v + 1 && t - d[n] < .5) montrerVerset(v); v = n; surligner(); }
     }
   }
   etat();
