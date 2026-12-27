@@ -23,7 +23,7 @@ const fmt = s => isFinite(s) ? pad(Math.floor(s / 60), 2) + ":" + pad(Math.floor
 const chiffres = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
 const versets = () => QURAN[idx];
 const aBasmala = i => i !== 0 && i !== 8;      // ni Al-Fatiha (c'est son verset 1) ni At-Tawba
-const premier = () => mode === "demo" && aBasmala(idx) ? -1 : 0;
+const premier = () => aBasmala(idx) ? -1 : 0;
 
 function calageLocal(num) {
   try { return JSON.parse(localStorage.getItem("calage-" + num)); } catch { return null; }
@@ -37,7 +37,7 @@ function prof(num = idx + 1) {
   return { fichier: p.fichier, debuts, fin: p.fin, cale };
 }
 const cale = () => mode === "demo" || prof().cale;
-const debutDe = i => prof().debuts[i];
+const debutDe = i => i < 0 ? 0 : prof().debuts[i];
 const finDe = i => {
   const p = prof();
   return i + 1 < p.debuts.length ? p.debuts[i + 1] : (p.fin || audio.duration || Infinity);
@@ -53,7 +53,7 @@ function liste() {
     if (q && !tr.toLowerCase().includes(q) && !fr.toLowerCase().includes(q) && !ar.includes(q) && String(num) !== q) return;
     const li = document.createElement("li");
     li.innerHTML = `<button class="item${i === idx ? " joue" : ""}"><span class="num">${num}</span>
-      <span class="noms"><span class="tr">${tr}</span><span class="fr">${fr}, ${QURAN[i].length} versets</span>${AUDIOS_PROF[num] ? '<span class="prof">Voix du professeur</span>' : ""}</span>
+      <span class="noms"><span class="tr">${tr}</span><span class="fr">${fr}, ${QURAN[i].length} versets</span>${AUDIOS_PROF[num] ? `<span class="prof">${PROF.nom}</span>` : ""}</span>
       <span class="ar" lang="ar" dir="rtl">${ar}</span></button>`;
     li.firstChild.onclick = () => ouvrir(i);
     ul.appendChild(li);
@@ -124,7 +124,7 @@ function lire() {
 }
 function allerVerset(i, jouer = true) {
   if (!cale()) return;
-  v = Math.max(mode === "demo" ? premier() : 0, Math.min(i, versets().length - 1));
+  v = Math.max(premier(), Math.min(i, versets().length - 1));
   tours = 0;
   if (mode === "demo") chargerVerset(); else audio.currentTime = debutDe(v);
   surligner();
