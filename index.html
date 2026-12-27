@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Écouter les 114 sourates, suivre le texte arabe verset par verset et répéter un verset autant de fois que nécessaire.">
+<meta name="theme-color" content="#0b332c">
+<title>Révision du Coran</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Amiri+Quran&family=Amiri:wght@700&family=Reem+Kufi:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="design.css">
+</head>
+<body>
+<div id="accueil">
+  <header class="hero">
+    <div class="hero-texte">
+      <p class="salam" dir="rtl" lang="ar">السلام عليكم ورحمة الله وبركاته</p>
+      <h1>Révision du Coran</h1>
+      <p class="intro">Écoutez une sourate, suivez le verset qui s’éclaire, et répétez-le jusqu’à le connaître par cœur.</p>
+      <p class="recitateur" id="recitateur" dir="rtl" lang="ar" hidden></p>
+      <button class="reprendre" id="reprendre"></button>
+    </div>
+    <div class="arche" aria-hidden="true"><img src="fond.jpg" alt=""></div>
+  </header>
+
+  <main class="liste">
+    <div class="outils">
+      <input id="search" type="search" placeholder="Nom ou numéro de sourate" aria-label="Rechercher une sourate">
+      <div class="filtres" role="group" aria-label="Filtrer les sourates">
+        <button data-f="tout" aria-pressed="true">Toutes</button>
+        <button data-f="amma" aria-pressed="false">Juz ‘Amma</button>
+      </div>
+    </div>
+    <ul id="list"></ul>
+  </main>
+
+  <footer class="pied">
+    <p>Texte arabe : Quran.com, lecture de Hafs d’après ‘Asim. <span id="credit"></span></p>
+  </footer>
+</div>
+
+<section class="np" id="np" hidden>
+  <header class="np-head">
+    <button class="rond" id="back" aria-label="Retour à la liste"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="np-titres">
+      <h2 id="titre" dir="rtl" lang="ar"></h2>
+      <p id="sousTitre"></p>
+      <p class="voix" id="voix"></p>
+    </div>
+    <button class="petit" id="caler" hidden>Caler</button>
+  </header>
+
+  <div class="page"><div class="texte" id="texte" dir="rtl" lang="ar" tabindex="0" aria-label="Texte de la sourate"></div></div>
+
+  <footer class="np-bas" id="lecteur">
+    <p class="msg" id="msg" role="status" hidden></p>
+    <button class="boucle" id="vBoucle" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 12c-2-3-3.6-4.5-5.7-4.5a4.5 4.5 0 0 0 0 9c2.100 0 3.700-1.500 5.700-4.500s3.600-4.500 5.700-4.500a4.500 4.500 0 0 1 0 9C15.600 16.500 14 15 12 12z"/></svg><span id="vBoucleTxt"></span></button>
+    <div>
+      <div class="barre" id="barre"><div class="plein" id="plein"></div><div class="point" id="point"></div></div>
+      <div class="temps"><span id="pos"></span><span id="tps"></span></div>
+    </div>
+    <div class="controles">
+      <button class="mini" id="vPrec" aria-label="Verset précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="play" id="play" aria-label="Lecture"></button>
+      <button class="mini" id="vSuiv" aria-label="Verset suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="second">
+      <button id="sPrec">Sourate préc.</button>
+      <button id="sBoucle" aria-pressed="false">Répéter la sourate</button>
+      <button id="partager">Partager</button>
+      <button id="sSuiv">Sourate suiv.</button>
+    </div>
+  </footer>
+
+  <footer class="np-bas" id="calage" hidden>
+    <p class="aide" id="calAide"></p>
+    <button class="grand" id="calTap"></button>
+    <div class="second">
+      <button id="calAnnuler">Annuler le dernier</button>
+      <button id="calQuitter">Quitter</button>
+    </div>
+  </footer>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+<audio id="audio" preload="auto"></audio>
+
+<script src="sourates.js"></script>
+<script src="quran.js"></script>
+<script src="audios.js"></script>
+<script src="app.js"></script>
+<script src="accueil.js"></script>
+</body>
+</html>
