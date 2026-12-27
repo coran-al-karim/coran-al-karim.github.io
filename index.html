@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Amiri+Quran&family=Amiri:wght@700&family=Reem+Kufi:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="design.css?v=10">
+<link rel="stylesheet" href="design.css?v=11">
 </head>
 <body>
 <div id="accueil">
@@ -48,7 +48,7 @@
 
   <footer class="pied">
     <button class="contour" id="partagerSite">Partager le site</button>
-    <p>Texte arabe : Quran.com, lecture de Hafs d’après ‘Asim. <span id="credit"></span></p>
+    <p>Texte arabe et pages du mushaf de Médine : Quran.com, lecture de Hafs d’après ‘Asim. <span id="credit"></span></p>
   </footer>
 </div>
 
@@ -64,8 +64,8 @@
   </header>
 
   <div class="page">
-    <div class="texte" id="texte" dir="rtl" lang="ar" tabindex="0" aria-label="Texte de la sourate"><div class="flux" id="flux"></div></div>
-    <div class="pages" id="pages"><button id="pgSuiv">‹ Suivante</button><span id="pageNum"></span><button id="pgPrec">Précédente ›</button></div>
+    <div class="texte" id="texte" dir="rtl" lang="ar" tabindex="0" aria-label="Texte de la sourate"><div class="flux" id="flux"></div><p class="lecteur-ecran" id="texteLu"></p></div>
+    <div class="pages" id="pages"><button id="pgSuiv">‹ Suivante</button><span class="milieu"><span id="pageNum"></span><button id="agrandir" aria-pressed="false" aria-label="Agrandir la page" title="Agrandir la page"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ouvre" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="ferme" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></span><button id="pgPrec">Précédente ›</button></div>
   </div>
 
   <footer class="np-bas" id="lecteur">
@@ -74,20 +74,18 @@
       <button id="recGo"></button><button id="recMoi"></button><button id="recFin" aria-label="Fermer l’enregistrement">Fermer</button>
     </div>
     <div class="deux"><button class="boucle" id="vBoucle" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 12c-2-3-3.6-4.5-5.7-4.5a4.5 4.5 0 0 0 0 9c2.100 0 3.700-1.500 5.700-4.500s3.600-4.500 5.700-4.500a4.500 4.500 0 0 1 0 9C15.600 16.500 14 15 12 12z"/></svg><span><span id="vBoucleTxt"></span><span class="arreter" id="vBoucleFin" hidden>Arrêter</span></span></button><button class="boucle outil" id="outils">Outils</button></div>
-    <div>
+    <div class="avance">
       <div class="barre" id="barre"><div class="plein" id="plein"></div><div class="point" id="point"></div></div>
       <div class="temps"><span id="pos"></span><span id="tps" dir="ltr"></span></div>
     </div>
     <div class="controles">
+      <button class="cercle" id="cacher" aria-pressed="false" aria-label="Cacher le texte" title="Cacher le texte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.800"/><path class="barre-oeil" d="M4 20L20 4"/></svg></button>
       <button class="saut" id="sPrec" aria-label="Sourate précédente" title="Sourate précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14"/><path class="pleine" d="M19 5v14L9 12z"/></svg></button>
       <button class="mini" id="vPrec" aria-label="Verset précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="play" id="play" aria-label="Lecture"></button>
       <button class="mini" id="vSuiv" aria-label="Verset suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
       <button class="saut" id="sSuiv" aria-label="Sourate suivante" title="Sourate suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14"/><path class="pleine" d="M5 5v14l10-7z"/></svg></button>
-    </div>
-    <div class="actions">
-      <button id="cacher" aria-pressed="false" aria-label="Cacher le texte" title="Cacher le texte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.800"/><path class="barre-oeil" d="M4 20L20 4"/></svg></button>
-      <button id="partager" aria-label="Partager" title="Partager"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.600"/><circle cx="6" cy="12" r="2.600"/><circle cx="18" cy="19" r="2.600"/><path d="M8.300 10.700l7.400-4.400M8.300 13.300l7.400 4.400"/></svg></button>
+      <button class="cercle" id="partager" aria-label="Partager" title="Partager"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.600"/><circle cx="6" cy="12" r="2.600"/><circle cx="18" cy="19" r="2.600"/><path d="M8.300 10.700l7.400-4.400M8.300 13.300l7.400 4.400"/></svg></button>
     </div>
   </footer>
 
@@ -152,8 +150,12 @@
     <div class="segments" role="group" aria-label="Vitesse">
       <button data-vitesse="0.75">Lente</button><button data-vitesse="1">Normale</button><button data-vitesse="1.25">Rapide</button>
     </div>
-    <p class="etiquette">Taille du texte</p>
-    <div class="segments" role="group" aria-label="Taille du texte">
+    <p class="etiquette">Affichage</p>
+    <div class="segments" role="group" aria-label="Affichage">
+      <button data-vue="mushaf">Page du mushaf</button><button data-vue="texte">Grand texte</button>
+    </div>
+    <p class="etiquette taille">Taille du texte</p>
+    <div class="segments taille" role="group" aria-label="Taille du texte">
       <button data-zoom="0.85">Petite</button><button data-zoom="1">Normale</button><button data-zoom="1.2">Grande</button><button data-zoom="1.45">Très grande</button>
     </div>
     <button class="contour bascule" id="sBoucle" aria-pressed="false">Répéter toute la sourate</button>
@@ -182,9 +184,10 @@
 <script src="sourates.js"></script>
 <script src="quran.js"></script>
 <script src="audios.js?v=5"></script>
-<script src="langue.js?v=9"></script>
-<script src="app.js?v=10"></script>
-<script src="outils.js?v=9"></script>
+<script src="mushaf.js?v=11"></script>
+<script src="langue.js?v=11"></script>
+<script src="app.js?v=11"></script>
+<script src="outils.js?v=11"></script>
 <script src="accueil.js?v=7"></script>
 </body>
 </html>

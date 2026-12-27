@@ -149,7 +149,7 @@ button:disabled{opacity:.45;cursor:default}
 .plein{width:0;background:var(--or)}
 .point{position:absolute;top:13px;left:0;width:16px;height:16px;border-radius:50%;background:var(--or);transform:translate(-50%,-50%)}
 .temps{display:flex;justify-content:space-between;font-size:.95rem;font-variant-numeric:tabular-nums lining-nums}
-.controles{display:flex;justify-content:center;align-items:center;gap:12px}
+.controles{display:flex;justify-content:space-between;align-items:center;gap:2px}
 .mini{width:52px;height:52px;border-radius:50%;border:0;background:var(--vert2);display:grid;place-items:center}
 .play{width:68px;height:68px;border-radius:50%;border:0;background:var(--or);color:var(--vert);display:grid;place-items:center}
 .play svg{width:32px;height:32px;fill:currentColor}
@@ -157,10 +157,25 @@ button:disabled{opacity:.45;cursor:default}
 .saut svg{width:26px;height:26px}
 .saut .pleine{fill:currentColor}
 [dir=rtl] .saut svg{transform:scaleX(-1)}
-.actions{display:flex;justify-content:center;gap:28px}
-.actions button{display:grid;place-items:center;width:50px;height:50px;border:1.5px solid var(--or);border-radius:50%;background:none;padding:0}
-.actions svg{width:25px;height:25px}
-.actions [aria-pressed=true]{background:var(--or);color:var(--vert)}
+.cercle{display:grid;place-items:center;width:44px;height:44px;border:1.5px solid var(--or);border-radius:50%;background:none;padding:0}
+.cercle[aria-pressed=true]{background:var(--or);color:var(--vert)}
+.controles button{flex:none}
+/* Page du mushaf : quinze lignes, comme imprimées */
+.lecteur-ecran{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.page{position:relative}
+.mushaf .texte{padding:6px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
+.mushaf .flux{column-count:auto;line-height:var(--ligne);-webkit-user-select:none;user-select:none;transition:opacity .2s}
+.ligne{height:var(--ligne);display:flex;justify-content:center;white-space:nowrap}
+.ligne>span{display:flex;flex:none;height:100%}
+.ligne .v{display:block;height:100%;padding:0;margin:0}
+.ligne .fin{font:inherit;line-height:inherit;padding:0}
+.cartouche{display:grid;place-items:center;width:15.700em;height:86%;margin-block:auto;border:1.5px solid #b98d3e;border-radius:.5em;background:linear-gradient(90deg,#ecd9a8,#fbf3dc 30%,#fbf3dc 70%,#ecd9a8);font:700 .95em/1 var(--arabe);color:var(--vert)}
+.arrive{animation:arrive .35s ease}
+@keyframes arrive{from{opacity:0;transform:translateX(-24px)}}
+.milieu{display:flex;align-items:center;gap:4px}
+.pages #agrandir{display:grid;place-items:center;padding:0;width:40px}
+#agrandir svg{width:20px;height:20px}
+#agrandir:not([aria-pressed=true]) .ferme,#agrandir[aria-pressed=true] .ouvre{display:none}
 [aria-pressed=true] .barre-oeil{display:none}
 .second{display:flex;justify-content:space-between;gap:4px}
 .second button{min-height:44px;border:0;border-radius:22px;background:none;font-size:.93rem;line-height:1.15;padding:0 8px;color:#d6e4dc}
@@ -193,6 +208,40 @@ button:disabled{opacity:.45;cursor:default}
   .second{flex-wrap:wrap}
   .second button{flex:1 1 45%}
 }
+/* Téléphone debout : commandes resserrées pour laisser la place à la page */
+@media (max-width:899px){
+  .np-head{padding-block:calc(4px + env(safe-area-inset-top,0px)) 5px}
+  .np-titres h2{font-size:1.5rem;line-height:1.35}
+  .np-titres p{font-size:.92rem;line-height:1.2}
+  .page{margin:6px;padding:4px}
+  .pages button{min-height:36px}
+  .np-bas{gap:5px;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px))}
+  .boucle{min-height:46px}
+  .avance{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px}
+  .avance .temps{display:contents}
+  #pos{order:-1}
+  .play{width:58px;height:58px}
+  .mini{width:44px;height:44px}
+  .saut{width:38px;height:44px}
+  .cercle{width:42px;height:42px}
+  .plein-ecran{grid-template-rows:minmax(0,1fr) auto}
+  .plein-ecran :is(.np-head,.deux,.avance){display:none}
+  .plein-ecran .page{margin-top:calc(6px + env(safe-area-inset-top,0px))}
+}
+@media (max-width:360px){
+  .np-bas{padding-inline:10px}
+  .mini{width:38px;height:44px}
+  .saut{width:34px}
+  .cercle{width:38px;height:38px}
+}
+@media (min-width:900px){
+  .mushaf .page{width:min(640px,calc(100% - 56px));margin-block:14px}
+  #agrandir{display:none!important}
+  .play{width:62px;height:62px}
+  .mini{width:46px;height:46px}
+  .saut{width:36px}
+  .cercle{width:42px;height:42px}
+}
 /* Petit téléphone */
 @media (max-height:640px) and (max-width:899px){
   .np-head{padding-block:calc(2px + env(safe-area-inset-top,0px)) 5px}
@@ -206,7 +255,7 @@ button:disabled{opacity:.45;cursor:default}
   .temps{margin-top:-4px}
   .play{width:52px;height:52px}
   .mini{width:44px;height:44px}
-  .saut,.actions button{width:44px;height:44px}
+
 }
 /* Téléphone couché : commandes à gauche, texte à droite */
 @media (max-height:500px) and (min-width:540px){
@@ -221,6 +270,12 @@ button:disabled{opacity:.45;cursor:default}
   .controles{gap:7px}
   .np-bas .second{flex-wrap:nowrap}
   .second button{flex:1 1 auto;padding:0 4px;font-size:.88rem}
+  .controles{flex-wrap:wrap;gap:4px}
+  .controles::before{content:"";flex-basis:100%;order:1}
+  .cercle{order:2;margin-inline:auto}
+  .plein-ecran{grid-template:"page" minmax(0,1fr) "bas" auto / 1fr}
+  .plein-ecran .controles{flex-wrap:nowrap;gap:2px}
+  .plein-ecran .controles::before{display:none}
   .grand{min-height:64px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

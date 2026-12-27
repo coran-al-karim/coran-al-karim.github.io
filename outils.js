@@ -59,14 +59,19 @@ $("pGo").onclick = () => {
 };
 
 /* ---------- Réglages : vitesse et taille du texte ---------- */
-let vitesse = lirePref("vitesse", 1), zoom = lirePref("zoom", 1);
+let vitesse = lirePref("vitesse", 1), zoom = lirePref("zoom", 1), vue = lirePref("vue", "mushaf");
 function appliquerVitesse() { audio.defaultPlaybackRate = audio.playbackRate = vitesse; }
 appliquerVitesse();
 function majReglages() {
   for (const b of document.querySelectorAll("[data-vitesse]")) b.setAttribute("aria-pressed", +b.dataset.vitesse === vitesse);
   for (const b of document.querySelectorAll("[data-zoom]")) b.setAttribute("aria-pressed", +b.dataset.zoom === zoom);
   $("sBoucle").setAttribute("aria-pressed", boucleS);
+  for (const b of document.querySelectorAll("[data-vue]")) b.setAttribute("aria-pressed", b.dataset.vue === vue);
+  for (const e of document.querySelectorAll(".taille")) e.hidden = vue === "mushaf";
 }
+for (const b of document.querySelectorAll("[data-vue]")) b.onclick = () => {
+  vue = b.dataset.vue; garder("vue", vue); secours = false; majReglages(); afficherTexte(); surligner();
+};
 for (const b of document.querySelectorAll("[data-vitesse]")) b.onclick = () => {
   vitesse = +b.dataset.vitesse; garder("vitesse", vitesse); appliquerVitesse(); majReglages();
 };
@@ -79,7 +84,7 @@ let cache = false;
 function cacherTexte(oui) {
   cache = oui;
   $("texte").classList.toggle("cache", oui);
-  for (const e of $("flux").querySelectorAll(".vu")) e.classList.remove("vu");
+  vus.clear(); marquer();
   $("cacher").setAttribute("aria-pressed", oui);
   nommerCacher();
 }
@@ -91,14 +96,14 @@ $("cacher").onclick = () => {
   if (cache) toast(T("Chaque verset réapparaît une fois lu. Touchez-le pour le voir avant."), 4500);
 };
 // Texte caché : un verset réapparaît quand sa récitation est finie
-function montrerVerset(i, oui = true) {
-  if (cache) $("flux").querySelector(`.v[data-i="${i}"]`)?.classList.toggle("vu", oui);
+function montrerVerset(i) {
+  if (cache) { vus.add(idx + ":" + i); marquer(); }
 }
 // Un verset au hasard est récité, puis l'élève continue de mémoire
 function interroger() {
   cacherTexte(true);
   const n = versets().length, i = Math.floor(Math.random() * Math.max(1, n - 1));
-  $("flux").querySelector(`.v[data-i="${i}"]`).classList.add("vu");
+  montrerVerset(i);
   demarrerSeance(i, i, { rv: 1, rp: 1, pause: 0, test: true });
 }
 $("tester").onclick = () => { $("dlgOutils").close(); interroger(); };

@@ -76,10 +76,96 @@ function liste() {
   if (!ul.children.length) ul.innerHTML = `<li class="vide">${T(mien && !q ? "Rien pour l’instant. Ouvrez une sourate, touchez « Outils », puis indiquez si elle est en cours ou apprise." : "Aucune sourate trouvée")}</li>`;
 }
 
+/* ---------- Pages du mushaf de Médine : 15 lignes, une police par page (Quran.com) ---------- */
+const pageDe = QURAN.map(() => []);   // pageDe[sourate][verset] = numéro de page, 1 à 604
+MUSHAF.forEach((p, n) => p.forEach(x => { pageDe[x[0] - 1][x[1] - 1] = n + 1; }));
+let secours = false;   // la police de la page n'a pas pu être chargée : texte simple
+const enMushaf = () => vue === "mushaf" && !secours;
+const polices = {};    // polices[n] : promesse, puis true une fois prête
+function chargerPolice(n) {
+  if (polices[n]) return polices[n];
+  const f = new FontFace("mushaf" + n, `url(https://verses.quran.foundation/fonts/quran/hafs/v2/woff2/p${n}.woff2)`);
+  return polices[n] = f.load().then(() => { document.fonts.add(f); polices[n] = true; }, e => { delete polices[n]; throw e; });
+}
+const signes = (debut, n) => String.fromCharCode(...Array.from({ length: n }, (_, k) => debut + k));
+const SIGNE1 = 0xFC41, BASMALA = signes(SIGNE1, MUSHAF[0][0][3] - 1);   // le verset 1 d'Al-Fatiha, sans son numéro
+let dessin = 0;
+function dessinerPage(n, anime) {
+  const moi = ++dessin, attendues = [n, 1].filter(k => polices[k] !== true);
+  if (!attendues.length) return poserPage(n, anime);
+  $("flux").style.opacity = .25;
+  Promise.all(attendues.map(chargerPolice)).then(() => { if (moi === dessin && enMushaf()) poserPage(n, anime); }, () => {
+    if (moi !== dessin || !enMushaf()) return;
+    secours = true; afficherTexte(); surligner();
+    toast(T("Page du mushaf indisponible sans Internet : texte simple"), 4000);
+  });
+}
+function poserPage(n, anime) {
+  const f = $("flux"), nl = n < 3 ? 8 : 15, lignes = Array.from({ length: nl + 1 }, () => "");
+  const titre = s => `<span class="cartouche">سورة ${sourates[s][3]}</span>`;
+  let c = SIGNE1;
+  for (const [num, ver, ...m] of MUSHAF[n - 1]) {
+    const s = num - 1, i = ver - 1;
+    if (!i) {   // début de sourate : son titre, puis la basmala
+      const b = aBasmala(s) ? 1 : 0;
+      if (b) lignes[m[0] - 1] = `<span class="v basmala" data-s="${s}" data-i="-1" style="font-family:mushaf1">${BASMALA}</span>`;
+      if (m[0] - 1 - b >= 1) lignes[m[0] - 1 - b] = titre(s);
+    }
+    for (let k = 0; k < m.length; k += 2) {
+      const fin = k + 2 === m.length, nb = m[k + 1] - fin;
+      lignes[m[k]] += `<span class="v" data-s="${s}" data-i="${i}">${signes(c, nb)}${fin ? `<span class="fin">${signes(c + nb, 1)}</span>` : ""}</span>`;
+      c += m[k + 1];
+    }
+  }
+  const suite = MUSHAF[n]?.[0];   // titre écrit au bas de la page, la sourate commence à la suivante
+  if (suite && suite[1] === 1 && suite[2] === 2 && aBasmala(suite[0] - 1)) lignes[nl] = titre(suite[0] - 1);
+  f.innerHTML = lignes.slice(1).map(l => `<div class="ligne"><span>${l}</span></div>`).join("");
+  f.style.fontFamily = "mushaf" + n; f.style.opacity = "";
+  f.classList.remove("arrive"); if (anime) { void f.offsetWidth; f.classList.add("arrive"); }
+  $("texteLu").textContent = MUSHAF[n - 1].map(x => QURAN[x[0] - 1][x[1] - 1] + " " + chiffres(x[1])).join(" ");
+  ajusterPage(nl); marquer(); allumer();
+  if (n < 604) Promise.resolve(chargerPolice(n + 1)).catch(() => {});
+}
+// La page entière tient dans le cadre ; si elle devenait trop petite pour être lue (téléphone couché), elle défile
+function ajusterPage(nl) {
+  const f = $("flux"), cadre = $("texte"), css = getComputedStyle(cadre);
+  const larg = cadre.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+  const haut = cadre.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+  if (larg <= 0 || haut <= 0) return;
+  f.style.fontSize = "20px";
+  const em = Math.max(...[...f.querySelectorAll(".ligne>span")].map(e => e.getBoundingClientRect().width)) / 20 * 1.005;
+  let t = Math.min(larg / em, haut / (nl * 1.5)), h = Math.min(haut / nl, t * 1.95);
+  if (t < 13) { t = Math.min(larg / em, 24); h = t * 1.75; }
+  f.style.fontSize = t + "px";
+  f.style.setProperty("--ligne", h + "px");
+}
+
 /* ---------- Texte ---------- */
+const vus = new Set();   // texte caché : versets déjà réapparus, "sourate:verset"
+const cleV = el => (el.dataset.s ?? idx) + ":" + el.dataset.i;
+function marquer() { for (const e of $("flux").querySelectorAll(".v")) e.classList.toggle("vu", vus.has(cleV(e))); }
+function allumer() {
+  const ici = idx + ":" + v, actif = cale() || calage;
+  let premierOn = null;
+  for (const e of $("flux").querySelectorAll(".v")) {
+    const on = !!actif && cleV(e) === ici;
+    e.classList.toggle("on", on);
+    if (on) premierOn = premierOn || e;
+  }
+  const t = $("texte");
+  if (premierOn && enMushaf() && t.scrollHeight > t.clientHeight + 2) {
+    const r = premierOn.getBoundingClientRect(), z = t.getBoundingClientRect();
+    t.scrollTo({ top: t.scrollTop + r.top - z.top - z.height * .3, behavior: "smooth" });
+  }
+}
 function afficherTexte() {
   const t = $("flux");
   t.innerHTML = "";
+  t.removeAttribute("style"); t.classList.remove("arrive"); $("texteLu").textContent = "";
+  $("np").classList.toggle("mushaf", enMushaf());
+  $("texte").scrollTop = 0;
+  if (enMushaf()) { aSuivre = true; page = 0; return paginer(); }
+  dessin++;
   if (aBasmala(idx)) {
     const b = document.createElement("span");
     b.className = "v basmala"; b.dataset.i = -1; b.textContent = QURAN[0][0];
@@ -93,12 +179,19 @@ function afficherTexte() {
     s.appendChild(f);
     t.append(s, " ");
   });
+  marquer();
   aSuivre = true; page = 0;
   paginer();
 }
 // Le texte coule dans des colonnes de la taille du cadre : une colonne = une page
 function paginer() {
   if (idx < 0 || $("np").hidden) return;
+  if (enMushaf()) {
+    const p = pageDe[idx];
+    nbPages = p[p.length - 1] - p[0] + 1;
+    parts = { "-1": [[0, 1]] }; p.forEach((n, i) => { parts[i] = [[n - p[0], 1]]; });
+    return montrerPage(aSuivre ? pageLue() : page, false);
+  }
   // Une petite sourate qui déborde à peine est légèrement réduite pour tenir sur une page
   const tailles = versets().length <= 12 ? [1, .92, .84, .76] : [1];
   if (!tailles.some(k => decouper(k) === 1)) decouper(1);
@@ -138,6 +231,14 @@ function pageLue() {
 }
 function montrerPage(p, anime = true) {
   page = Math.max(0, Math.min(p, nbPages - 1));
+  $("pgSuiv").disabled = page >= nbPages - 1;
+  $("pgPrec").disabled = page <= 0;
+  if (enMushaf()) {
+    const n = pageDe[idx][0] + page;
+    $("pages").style.visibility = "";
+    $("pageNum").textContent = T("Page {0}", n);
+    return dessinerPage(n, anime);
+  }
   const f = $("flux");
   f.style.transition = anime ? "" : "none";
   f.style.transform = `translateX(calc(${page} * (100% + var(--gouttiere))))`;
@@ -145,8 +246,6 @@ function montrerPage(p, anime = true) {
   montrerPage.t = setTimeout(() => { f.style.transition = "none"; }, 600);
   $("pages").style.visibility = nbPages > 1 ? "" : "hidden";
   $("pageNum").textContent = T("Page {0} / {1}", page + 1, nbPages);
-  $("pgSuiv").disabled = page >= nbPages - 1;
-  $("pgPrec").disabled = page <= 0;
 }
 function suivrePage() {
   if (!aSuivre) return;
@@ -167,9 +266,7 @@ function tournerPage(sens) {
   montrerPage(page + sens);
 }
 function surligner() {
-  $("texte").querySelector(".v.on")?.classList.remove("on");
-  const el = cale() || calage ? $("texte").querySelector(`.v[data-i="${v}"]`) : null;
-  if (el) el.classList.add("on");
+  allumer();
   if (cale() && !calage) try { localStorage.setItem("reprise", JSON.stringify([idx, Math.max(0, v)])); } catch {}
   etat();
 }
@@ -189,7 +286,8 @@ function ouvrir(i, jouer = true) {
   idx = i; calage = null; aPlacer = null;
   const p = prof();
   mode = p ? "prof" : "demo";
-  v = premier();
+  v = premier(); secours = false;
+  for (const k of [...vus]) if (k.startsWith(i + ":")) vus.delete(k);
   entete();
   $("np").hidden = false; document.body.style.overflow = "hidden"; $("calage").hidden = true; $("lecteur").hidden = false;
   $("caler").hidden = !p || !["localhost", ""].includes(location.hostname) || !location.search.includes("caler");   // outil de réglage, pas pour les élèves
@@ -202,7 +300,7 @@ function ouvrir(i, jouer = true) {
 function fermer() {
   if ($("np").hidden) return;
   if (calage) quitterCalage();
-  arreterSeance(); fermerRec(); audio.pause();
+  arreterSeance(); fermerRec(); audio.pause(); agrandir(false);
   $("np").hidden = true; document.body.style.overflow = ""; $("toast").classList.remove("show");
   reprise(); liste();
 }
@@ -253,7 +351,6 @@ function finVerset() {
   const suite = () => {
     annulerAttente();
     montrerVerset(v);
-
     if (fini) return finSeance();
     if (mode === "prof" && cible === v + 1 && !audio.paused) { v = cible; surligner(); }
     else if (mode === "demo" && cible === v) { aSuivre = true; audio.currentTime = 0; lire(); etat(); }
@@ -275,7 +372,6 @@ function finSeance() {
 }
 function finSourate() {
   if (boucleS) {
-
     v = premier();
     if (mode === "demo") chargerVerset(); else audio.currentTime = 0;
     surligner(); lire();
@@ -391,8 +487,16 @@ $("sBoucle").onclick = () => { boucleS = !boucleS; majReglages(); };
 $("texte").onclick = e => {
   const s = e.target.closest(".v");
   if (!s || calage || getSelection().toString()) return;
-  if (cache && s.dataset.i >= 0) s.classList.toggle("vu"); else allerVerset(+s.dataset.i);
+  const i = +s.dataset.i, autre = +(s.dataset.s ?? idx);
+  if (cache && i >= 0) { const k = cleV(s); if (!vus.delete(k)) vus.add(k); return marquer(); }
+  if (autre !== idx) ouvrir(autre, false);   // une page du mushaf peut contenir plusieurs sourates
+  allerVerset(i);
 };
+function agrandir(oui) {
+  $("np").classList.toggle("plein-ecran", oui);
+  $("agrandir").setAttribute("aria-pressed", oui);
+}
+$("agrandir").onclick = () => agrandir(!$("np").classList.contains("plein-ecran"));
 // Tourner les pages : boutons, glissement du doigt, molette, flèches du clavier (sens de lecture arabe)
 $("pgSuiv").onclick = () => tournerPage(1);
 $("pgPrec").onclick = () => tournerPage(-1);
@@ -405,6 +509,7 @@ $("pgPrec").onclick = () => tournerPage(-1);
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) tournerPage(dx > 0 ? 1 : -1);
   }, { passive: true });
   t.addEventListener("wheel", e => {
+    if (t.scrollHeight > t.clientHeight + 2 && enMushaf()) return;   // la page défile
     if (Date.now() - molette < 450 || Math.abs(e.deltaY) < 8) return;
     molette = Date.now(); tournerPage(e.deltaY > 0 ? 1 : -1);
   }, { passive: true });
