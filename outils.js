@@ -2,6 +2,12 @@
 // Tout ce qui est noté ici reste sur l'appareil de l'élève.
 const lirePref = (cle, defaut) => { try { return JSON.parse(localStorage.getItem(cle)) ?? defaut; } catch { return defaut; } };
 const garder = (cle, valeur) => { try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch {} };
+// Message partagé : toujours en arabe puis en français, quelle que soit la langue du site
+function deuxLangues(phrase, ...versetsCites) {
+  const mettre = (s, nom) => s.replace(/\{(\d)\}/g, (_, k) => [nom, idx + 1, ...versetsCites][k]);
+  return mettre(AR[phrase], sourates[idx][3]) + "\n" + mettre(phrase, sourates[idx][1]);
+}
+const titrePartage = () => sourates[idx][3] + " - " + sourates[idx][1];
 const nomSourate = i => sourates[i][enArabe() ? 3 : 1];
 
 /* ---------- Fenêtres ---------- */
@@ -138,17 +144,17 @@ $("partager").onclick = () => {
 };
 $("shSourate").onclick = () => {
   $("dlgPartage").close();
-  envoyer(nomSourate(idx), T("Sourate {0} ({1}), à écouter et à réviser :", nomSourate(idx), idx + 1), lienVers(idx));
+  envoyer(titrePartage(), deuxLangues("Sourate {0} ({1}), à écouter et à réviser :"), lienVers(idx));
 };
 $("shVerset").onclick = () => {
   const i = +$("shVerset").dataset.i;
   $("dlgPartage").close();
-  envoyer(nomSourate(idx), `${versets()[i]} ﴿${chiffres(i + 1)}﴾\n${T("Sourate {0} ({1}), verset {2} :", nomSourate(idx), idx + 1, i + 1)}`, lienVers(idx, i));
+  envoyer(titrePartage(), `${versets()[i]} ﴿${chiffres(i + 1)}﴾\n${deuxLangues("Sourate {0} ({1}), verset {2} :", i + 1)}`, lienVers(idx, i));
 };
 $("shPassage").onclick = () => {
   const a = +$("shDe").value, b = +$("shA").value;
   $("dlgPartage").close();
-  envoyer(nomSourate(idx), T(a === b ? "À apprendre : sourate {0} ({1}), verset {2} :" : "À apprendre : sourate {0} ({1}), versets {2} à {3} :", nomSourate(idx), idx + 1, a + 1, b + 1), lienVers(idx, a, b));
+  envoyer(titrePartage(), deuxLangues(a === b ? "À apprendre : sourate {0} ({1}), verset {2} :" : "À apprendre : sourate {0} ({1}), versets {2} à {3} :", a + 1, b + 1), lienVers(idx, a, b));
 };
 
 // Un lien reçu s'ouvre au bon endroit, en pause : les navigateurs exigent un appui pour lancer le son
