@@ -232,6 +232,27 @@ audio.onerror = () => {
 };
 audio.onplaying = () => { if (cale()) message(""); };
 
+/* ---------- Écran allumé pendant la lecture, comme pour une vidéo ---------- */
+let veille = null, demandeVeille = false;
+async function garderEcran() {
+  if (!navigator.wakeLock || veille || demandeVeille || audio.paused || document.hidden) return;
+  demandeVeille = true;
+  try {
+    const w = await navigator.wakeLock.request("screen");
+    veille = w;
+    w.addEventListener("release", () => { if (veille === w) veille = null; });
+    if (audio.paused) libererEcran();
+  } catch {}   // refusé, par exemple en économie d’énergie : la lecture continue quand même
+  demandeVeille = false;
+}
+function libererEcran() {   // petit délai : entre deux versets, l’audio s’arrête un instant
+  clearTimeout(libererEcran.t);
+  libererEcran.t = setTimeout(() => { if (audio.paused) veille?.release(); }, 4000);
+}
+audio.addEventListener("playing", garderEcran);
+audio.addEventListener("pause", libererEcran);
+document.addEventListener("visibilitychange", garderEcran);   // le téléphone coupe la demande quand on quitte la page
+
 /* ---------- Affichage ---------- */
 function message(m) { $("msg").textContent = m; $("msg").hidden = !m; }
 function icone(el, nom) { if (el.dataset.i !== nom) { el.dataset.i = nom; el.innerHTML = ICONE[nom]; el.setAttribute("aria-label", nom === "play" ? "Lecture" : "Pause"); } }
