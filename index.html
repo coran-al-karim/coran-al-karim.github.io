@@ -14,13 +14,14 @@
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Amiri+Quran&family=Amiri:wght@700&family=Reem+Kufi:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="design.css?v=6">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Amiri+Quran&family=Amiri:wght@700&family=Reem+Kufi:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="design.css?v=7">
 </head>
 <body>
 <div id="accueil">
   <header class="hero">
     <div class="hero-texte">
+      <div class="langues" role="group" aria-label="Langue / اللغة"><button data-langue="fr" lang="fr">Français</button><button data-langue="ar" lang="ar">العربية</button></div>
       <p class="salam" dir="rtl" lang="ar">السلام عليكم ورحمة الله وبركاته</p>
       <h1>Révision du Coran</h1>
       <p class="intro">Écoutez une sourate, suivez le verset qui s’éclaire, et répétez-le jusqu’à le connaître par cœur.</p>
@@ -59,7 +60,7 @@
       <p id="sousTitre"></p>
       <p class="voix" id="voix"></p>
     </div>
-    <button class="petit" id="caler" hidden>Caler</button>
+    <div class="coin"><button class="petit" id="caler" hidden>Caler</button><button class="petit" id="langNp"></button></div>
   </header>
 
   <div class="page">
@@ -75,7 +76,7 @@
     <div class="deux"><button class="boucle" id="vBoucle" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 12c-2-3-3.6-4.5-5.7-4.5a4.5 4.5 0 0 0 0 9c2.100 0 3.700-1.500 5.700-4.500s3.600-4.500 5.700-4.500a4.500 4.500 0 0 1 0 9C15.600 16.500 14 15 12 12z"/></svg><span><span id="vBoucleTxt"></span><span class="arreter" id="vBoucleFin" hidden>Arrêter</span></span></button><button class="boucle outil" id="outils">Outils</button></div>
     <div>
       <div class="barre" id="barre"><div class="plein" id="plein"></div><div class="point" id="point"></div></div>
-      <div class="temps"><span id="pos"></span><span id="tps"></span></div>
+      <div class="temps"><span id="pos"></span><span id="tps" dir="ltr"></span></div>
     </div>
     <div class="controles">
       <button class="mini" id="vPrec" aria-label="Verset précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -181,8 +182,9 @@
 <script src="sourates.js"></script>
 <script src="quran.js"></script>
 <script src="audios.js?v=5"></script>
-<script src="app.js?v=6"></script>
-<script src="outils.js?v=6"></script>
-<script src="accueil.js?v=6"></script>
+<script src="langue.js?v=7"></script>
+<script src="app.js?v=7"></script>
+<script src="outils.js?v=7"></script>
+<script src="accueil.js?v=7"></script>
 </body>
 </html>

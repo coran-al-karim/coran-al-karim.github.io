@@ -1,7 +1,7 @@
 :root{
   --vert:#0b332c; --vert2:#17513f; --vert3:#2b6b57; --or:#e2bd72; --or-fonce:#7d5915;
   --page:#fffaf0; --creme:#f4ecd9; --encre:#12302a; --doux:#51625a; --trait:#ddcfb0; --eclat:#cfe5d2; --lu:#93d6a6;
-  --latin:"Alegreya Sans","Segoe UI",sans-serif;
+  --latin:"Alegreya Sans","IBM Plex Sans Arabic","Segoe UI",sans-serif;
   --titre:"Reem Kufi","Alegreya Sans","Segoe UI",sans-serif;
   --arabe:"Amiri","Scheherazade New","Traditional Arabic",serif;
   --coran:"Amiri Quran","Amiri","Scheherazade New","Traditional Arabic",serif;
@@ -14,6 +14,21 @@ body{margin:0;color:var(--encre);font:17px/1.5 var(--latin);overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible,.texte:focus-visible{outline:3px solid #c98d1f;outline-offset:2px}
 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+
+/* Choix de la langue */
+.langues{display:inline-flex;margin-bottom:22px;border:1.5px solid var(--or);border-radius:24px;overflow:hidden}
+.langues button{min-height:46px;min-width:104px;border:0;background:none;padding:2px 18px;font-weight:500}
+.langues [aria-pressed=true]{background:var(--or);color:var(--vert);font-weight:700}
+/* Interface en arabe : de droite à gauche, flèches retournées, lignes un peu plus hautes */
+[dir=rtl] body{line-height:1.65}
+[dir=rtl] h1{font-family:var(--arabe);font-weight:700;line-height:1.35}
+[dir=rtl] .feuille-tete h2{font-family:var(--arabe);font-weight:700}
+[dir=rtl] #back svg,[dir=rtl] .mini svg{transform:scaleX(-1)}
+[dir=rtl] .second button,[dir=rtl] .boucle,[dir=rtl] .segments button{line-height:1.35}
+.titre-ar{font-family:var(--arabe);font-size:1.6rem;line-height:1.5;color:var(--vert)}
+.barre,.pages{direction:ltr}
+.coin{justify-self:end;display:flex;gap:6px}
+@media (min-width:641px){html[dir=rtl] .hero :is(.salam,.recitateur,.nom-ar){text-align:right}}
 
 /* Accueil */
 .hero{color:var(--page);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,5vw,72px);align-items:end;max-width:1180px;margin:auto;padding:calc(clamp(24px,5vw,56px) + env(safe-area-inset-top,0px)) max(5vw,18px) 0}
@@ -83,7 +98,7 @@ h1{font:600 clamp(2.5rem,6.6vw,4.4rem)/1.03 var(--titre);margin:.12em 0 .35em}
 .etiquette{margin:12px 0 6px}
 .segments{display:flex;border:1.5px solid var(--vert3);border-radius:24px;overflow:hidden}
 .segments button{flex:1;min-height:46px;border:0;background:none;padding:2px 4px;line-height:1.15;font-size:.98rem}
-.segments button+button{border-left:1px solid var(--vert3)}
+.segments button+button{border-inline-start:1px solid var(--vert3)}
 .segments [aria-pressed=true],.bascule[aria-pressed=true]{background:var(--vert);color:var(--page);font-weight:700}
 .bascule{margin-top:16px;width:100%}
 .grands button{min-height:54px;font-size:1.08rem;font-weight:500}
@@ -166,7 +181,7 @@ button:disabled{opacity:.45;cursor:default}
   .np-head{grid-area:tete;border:0;grid-template-columns:1fr auto;padding:22px 24px}
   .np-titres{grid-column:1/-1;margin-top:5vh}
   .np-titres h2{font-size:3.2rem}
-  .rond,.petit{grid-row:1}
+  .rond,.coin{grid-row:1}
   .page{grid-area:page;margin:28px auto;width:min(860px,calc(100% - 56px))}
   .np-bas{grid-area:bas;padding:20px 28px;gap:18px}
   .second{flex-wrap:wrap}
@@ -192,7 +207,7 @@ button:disabled{opacity:.45;cursor:default}
   .np-head{grid-area:tete;border:0;grid-template-columns:46px 1fr auto;gap:6px;padding:6px 10px 2px calc(10px + env(safe-area-inset-left,0px))}
   .np-titres{grid-column:auto;margin:0}
   .np-titres h2{font-size:1.35rem;line-height:1.3}
-  .rond,.petit{grid-row:auto}
+  .rond,.coin{grid-row:auto}
   .page{grid-area:page;width:auto;margin:8px calc(8px + env(safe-area-inset-right,0px)) 8px 8px}
   .np-bas{grid-area:bas;overflow-y:auto;justify-content:center;gap:4px;padding:2px 12px calc(4px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}
   .texte{font-size:1.75rem}

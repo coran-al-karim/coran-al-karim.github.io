@@ -2,7 +2,7 @@
 // Tout ce qui est noté ici reste sur l'appareil de l'élève.
 const lirePref = (cle, defaut) => { try { return JSON.parse(localStorage.getItem(cle)) ?? defaut; } catch { return defaut; } };
 const garder = (cle, valeur) => { try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch {} };
-const nomSourate = i => sourates[i][1];
+const nomSourate = i => sourates[i][enArabe() ? 3 : 1];
 
 /* ---------- Fenêtres ---------- */
 for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", e => {
@@ -34,7 +34,7 @@ function majRepeter() {
 function ouvrirRepeter() {
   const ici = Math.max(0, v), r = reglagesRepeter();
   choix = { partie: !!r.partie, rp: r.rp };
-  $("quoiVerset").textContent = `Le verset ${ici + 1}`; $("quoiVerset").dataset.i = ici;
+  $("quoiVerset").textContent = T("Le verset {0}", ici + 1); $("quoiVerset").dataset.i = ici;
   remplirVersets($("pDe"), ici);
   remplirVersets($("pA"), Math.min(ici + 2, versets().length - 1));
   $("pVerset").value = r.rv; $("pPause").value = r.pause;
@@ -81,11 +81,11 @@ function cacherTexte(oui) {
   $("texte").classList.toggle("cache", oui);
   for (const e of $("flux").querySelectorAll(".vu")) e.classList.remove("vu");
   $("cacher").setAttribute("aria-pressed", oui);
-  $("cacher").textContent = oui ? "Montrer le texte" : "Cacher le texte";
+  $("cacher").textContent = T(oui ? "Montrer le texte" : "Cacher le texte");
 }
 $("cacher").onclick = () => {
   cacherTexte(!cache);
-  if (cache) toast("Touchez un verset pour le voir", 3200);
+  if (cache) toast(T("Touchez un verset pour le voir"), 3200);
 };
 // Un verset au hasard est récité, puis l'élève continue de mémoire
 function interroger() {
@@ -102,20 +102,20 @@ const moi = new Audio();
 const enregistre = () => enregistreur?.state === "recording";
 function majRec() {
   const s = Math.floor((Date.now() - recDebut) / 1000);
-  $("recGo").textContent = enregistre() ? `Arrêter (${fmt(s)})` : moiUrl ? "Recommencer" : "Enregistrer ma voix";
+  $("recGo").textContent = enregistre() ? T("Arrêter ({0})", fmt(s)) : T(moiUrl ? "Recommencer" : "Enregistrer ma voix");
   $("recGo").setAttribute("aria-pressed", enregistre());
   $("recMoi").disabled = !moiUrl || enregistre();
-  $("recMoi").textContent = moi.paused ? "M’écouter" : "Pause";
+  $("recMoi").textContent = T(moi.paused ? "M’écouter" : "Pause");
 }
 $("recOuvrir").onclick = () => { $("dlgOutils").close(); $("rec").hidden = false; majRec(); };
 $("recGo").onclick = async () => {
   if (enregistre()) return enregistreur.stop();
-  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return toast("Ce navigateur ne permet pas de s’enregistrer", 3200);
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return toast(T("Ce navigateur ne permet pas de s’enregistrer"), 3200);
   arreterSeance(); audio.pause(); moi.pause();
   const demande = ++demandeMicro;
   let flux;
   try { flux = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-  catch { return toast("Le micro n’est pas autorisé", 3200); }
+  catch { return toast(T("Le micro n’est pas autorisé"), 3200); }
   if (demande !== demandeMicro) return flux.getTracks().forEach(t => t.stop());
   const morceaux = [], r = enregistreur = new MediaRecorder(flux);
   r.ondataavailable = e => morceaux.push(e.data);
@@ -160,12 +160,12 @@ async function envoyer(titre, texte, url) {
     try { return await navigator.share({ title: titre, text: texte, url }); }
     catch (e) { if (e.name === "AbortError") return; }
   }
-  try { await navigator.clipboard.writeText(texte + "\n" + url); toast("Copié : collez-le dans votre message", 3200); }
-  catch { prompt("Copiez ce lien :", url); }
+  try { await navigator.clipboard.writeText(texte + "\n" + url); toast(T("Copié : collez-le dans votre message"), 3200); }
+  catch { prompt(T("Copiez ce lien :"), url); }
 }
 $("partager").onclick = () => {
   const ici = Math.max(0, v);
-  $("shVerset").textContent = `Le verset ${ici + 1}`;
+  $("shVerset").textContent = T("Le verset {0}", ici + 1);
   $("shVerset").dataset.i = ici;
   remplirVersets($("shDe"), seance && !seance.test ? seance.a : ici);
   remplirVersets($("shA"), seance && !seance.test ? seance.b : Math.min(ici + 4, versets().length - 1));
@@ -173,26 +173,26 @@ $("partager").onclick = () => {
 };
 $("shSourate").onclick = () => {
   $("dlgPartage").close();
-  envoyer(nomSourate(idx), `Sourate ${nomSourate(idx)} (${idx + 1}), à écouter et à réviser :`, lienVers(idx));
+  envoyer(nomSourate(idx), T("Sourate {0} ({1}), à écouter et à réviser :", nomSourate(idx), idx + 1), lienVers(idx));
 };
 $("shVerset").onclick = () => {
   const i = +$("shVerset").dataset.i;
   $("dlgPartage").close();
-  envoyer(nomSourate(idx), `${versets()[i]} ﴿${chiffres(i + 1)}﴾\nSourate ${nomSourate(idx)} (${idx + 1}), verset ${i + 1} :`, lienVers(idx, i));
+  envoyer(nomSourate(idx), `${versets()[i]} ﴿${chiffres(i + 1)}﴾\n${T("Sourate {0} ({1}), verset {2} :", nomSourate(idx), idx + 1, i + 1)}`, lienVers(idx, i));
 };
 $("shPassage").onclick = () => {
   const a = +$("shDe").value, b = +$("shA").value;
   $("dlgPartage").close();
-  envoyer(nomSourate(idx), `À apprendre : sourate ${nomSourate(idx)} (${idx + 1}), ${a === b ? "verset " + (a + 1) : `versets ${a + 1} à ${b + 1}`} :`, lienVers(idx, a, b));
+  envoyer(nomSourate(idx), T(a === b ? "À apprendre : sourate {0} ({1}), verset {2} :" : "À apprendre : sourate {0} ({1}), versets {2} à {3} :", nomSourate(idx), idx + 1, a + 1, b + 1), lienVers(idx, a, b));
 };
-$("partagerSite").onclick = () => envoyer("Révision du Coran", "Pour écouter, apprendre et réviser le Coran verset par verset :", adresse());
+$("partagerSite").onclick = () => envoyer(T("Révision du Coran"), T("Pour écouter, apprendre et réviser le Coran verset par verset :"), adresse());
 
 // Un lien reçu s'ouvre au bon endroit, en pause : les navigateurs exigent un appui pour lancer le son
 function ouvrirLien(l) {
   ouvrir(l.i, false);
   if (l.b !== undefined) demarrerSeance(l.a, l.b, reglagesRepeter(), false);
   else if (l.a !== undefined) allerVerset(l.a, false);
-  message(l.b !== undefined ? `Versets ${l.a + 1} à ${l.b + 1} à apprendre : touchez lecture.` : "Touchez lecture pour écouter.");
+  message(l.b !== undefined ? T("Versets {0} à {1} à apprendre : touchez lecture.", l.a + 1, l.b + 1) : T("Touchez lecture pour écouter."));
 }
 // Le bouton « retour » du téléphone ferme la sourate au lieu de quitter le site
 function noterOuverture(dejaOuvert) {
@@ -214,11 +214,11 @@ let suivi = lirePref("suivi", {});
 const JOUR = 864e5, minuit = t => new Date(t).setHours(0, 0, 0, 0);
 function ilYA(t) {
   const j = Math.round((minuit(Date.now()) - minuit(t)) / JOUR);
-  return j <= 0 ? "aujourd’hui" : j === 1 ? "hier" : `il y a ${j} jours`;
+  return j <= 0 ? T("aujourd’hui") : j === 1 ? T("hier") : ilYaJours(j);
 }
 function texteSuivi(num) {
   const s = suivi[num];
-  return !s ? "" : s.e === "cours" ? "En cours" : `Apprise, révisée ${ilYA(s.r)}`;
+  return !s ? "" : s.e === "cours" ? T("En cours") : T("Apprise, révisée {0}", ilYA(s.r));
 }
 const apprises = () => Object.keys(suivi).filter(n => suivi[n].e === "su").map(Number);
 // Sourates en cours d'abord, puis apprises, la plus ancienne révision en premier
@@ -230,7 +230,7 @@ function majSuivi() {
   const s = suivi[idx + 1];
   for (const b of document.querySelectorAll("[data-suivi]")) b.setAttribute("aria-pressed", (s?.e || "") === b.dataset.suivi);
   $("revisee").hidden = s?.e !== "su";
-  $("suiviTxt").textContent = s?.e === "su" ? `Dernière révision : ${ilYA(s.r)}.` : "Noté seulement sur cet appareil.";
+  $("suiviTxt").textContent = s?.e === "su" ? T("Dernière révision : {0}.", ilYA(s.r)) : T("Noté seulement sur cet appareil.");
 }
 for (const b of document.querySelectorAll("[data-suivi]")) b.onclick = () => {
   const e = b.dataset.suivi, num = idx + 1;

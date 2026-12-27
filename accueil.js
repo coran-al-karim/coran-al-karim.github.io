@@ -8,14 +8,18 @@ function reprise() {
   let r = null;
   try { r = JSON.parse(localStorage.getItem("reprise")); } catch {}
   const ok = Array.isArray(r) && QURAN[r[0]] && QURAN[r[0]][r[1]] !== undefined;
-  $("reprendre").textContent = ok ? `Reprendre : ${sourates[r[0]][1]}, verset ${r[1] + 1}` : "Commencer par Al-Fatiha";
+  $("reprendre").textContent = ok ? T("Reprendre : {0}, verset {1}", nomSourate(r[0]), r[1] + 1) : T("Commencer par Al-Fatiha");
   $("reprendre").onclick = () => { ouvrir(ok ? r[0] : 0); if (ok && r[1] > 0) allerVerset(r[1]); };
 }
-$("nomArabe").textContent = PROF.nomArabe;
-$("nomRecitateur").textContent = `Récitateur : ${PROF.nom}`;
-$("recitateur").textContent = PROF.accueil;
-$("recitateur").hidden = !PROF.accueil;
-$("credit").textContent = `Récitation : ${PROF.nom} (Al-Fatiha et Juz ‘Amma), ${DEMO.nom} pour les autres sourates (EveryAyah.com).`;
+function accueilTextes() {
+  $("nomArabe").textContent = PROF.nomArabe;
+  $("nomRecitateur").textContent = T("Récitateur : {0}", PROF.nom);
+  $("nomRecitateur").hidden = enArabe();   // déjà écrit en arabe juste au-dessus
+  $("recitateur").textContent = PROF.accueil;
+  $("recitateur").hidden = !PROF.accueil;
+  $("credit").textContent = T("Récitation : {0} (Al-Fatiha et Juz ‘Amma), {1} pour les autres sourates (EveryAyah.com).", enArabe() ? PROF.nomArabe.replace("القارئ ", "") : PROF.nom, nomDe(DEMO));
+}
+accueilTextes();
 reprise();
 liste();
 {
