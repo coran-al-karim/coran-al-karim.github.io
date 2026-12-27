@@ -253,10 +253,7 @@ function finVerset() {
   const suite = () => {
     annulerAttente();
     montrerVerset(v);
-    if (!fini && cible !== v) {   // la partie recommence : on la cache de nouveau, sauf le verset qui vient d'être lu
-      if (cible < v) for (let i = s.a; i < v; i++) montrerVerset(i, false);
-      montrerVerset(cible, false);
-    }
+
     if (fini) return finSeance();
     if (mode === "prof" && cible === v + 1 && !audio.paused) { v = cible; surligner(); }
     else if (mode === "demo" && cible === v) { aSuivre = true; audio.currentTime = 0; lire(); etat(); }
@@ -278,7 +275,7 @@ function finSeance() {
 }
 function finSourate() {
   if (boucleS) {
-    if (cache) cacherTexte(true);
+
     v = premier();
     if (mode === "demo") chargerVerset(); else audio.currentTime = 0;
     surligner(); lire();

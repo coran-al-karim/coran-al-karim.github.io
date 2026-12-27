@@ -129,11 +129,8 @@ h1{font:600 clamp(2.5rem,6.6vw,4.4rem)/1.03 var(--titre);margin:.12em 0 .35em}
 .v.on{background:var(--lu);z-index:0}
 .fin{font-family:var(--arabe);font-size:.7em;color:var(--or-fonce);white-space:nowrap;line-height:0;padding-inline:.2em}
 .v.on .fin,.basmala.on{color:var(--encre)}
-/* Texte caché : seuls les numéros restent, un appui montre le verset */
-.cache .v:not(.vu):not(.basmala){color:transparent;-webkit-user-select:none;user-select:none;background:linear-gradient(#ddcfb0,#ddcfb0) center 62%/100% 3px no-repeat}
-.cache .v:not(.vu) .fin{background:var(--page)}
-.cache .v.on:not(.vu) .fin{background:var(--lu)}
-.cache .v.on:not(.vu):not(.basmala){background-color:var(--lu)}
+/* Texte caché : rien n'est écrit, chaque verset apparaît une fois lu et reste ; un appui le montre avant */
+.cache .v:not(.vu),.cache .v:not(.vu) .fin{color:transparent;-webkit-user-select:none;user-select:none}
 .np-bas{background:var(--vert);color:var(--page);padding:14px 18px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
 .np-bas>*{width:100%;max-width:520px;margin-inline:auto}
 .msg,.aide{margin-block:0;font-size:1rem;text-align:center;color:var(--or)}
