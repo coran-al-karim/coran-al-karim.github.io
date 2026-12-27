@@ -411,9 +411,14 @@ function finVerset() {
   attente = { suite, timer: setTimeout(suite, duree * s.pause * 1000 / vitesse) };
   audio.pause(); etat();
 }
+// Répétition finie : la sourate continue toute seule après le passage
 function finSeance() {
-  seance = null; audio.pause();
+  seance = null; aSuivre = true;
   toast(T("Répétition terminée"), 3000);
+  if (v < versets().length - 1) {
+    if (mode === "prof" && !audio.paused) { v++; surligner(); } else placer(v + 1);
+  } else if (audio.ended) finSourate();
+  else lire();
   etat();
 }
 function finSourate() {
