@@ -9,8 +9,6 @@ const AR = {
   "Filtrer les sourates": "تصفية السور",
   "Toutes": "كل السور",
   "Juz ‘Amma": "جزء عمّ",
-  "Partager le site": "شارك الموقع",
-  "Texte arabe et pages du mushaf de Médine : Quran.com, lecture de Hafs d’après ‘Asim.": "النص القرآني وصفحات مصحف المدينة من موقع Quran.com، برواية حفص عن عاصم.",
   "Page {0}": "الصفحة {0}",
   "Agrandir la page": "تكبير الصفحة",
   "Affichage": "العرض",
@@ -28,7 +26,6 @@ const AR = {
   "Ce navigateur ne sait pas afficher les couleurs du tajwid": "هذا المتصفح لا يعرض ألوان التجويد",
   "Grand texte": "نص كبير",
   "Page du mushaf indisponible sans Internet : texte simple": "صفحة المصحف غير متاحة بلا إنترنت: عُرض النص البسيط",
-  "Récitation : {0} (Al-Fatiha et Juz ‘Amma), {1} pour les autres sourates (EveryAyah.com).": "التلاوة: {0} (الفاتحة وجزء عمّ)، و{1} لبقية السور (EveryAyah.com).",
   "Reprendre : {0}, verset {1}": "متابعة: سورة {0}، الآية {1}",
   "Commencer par Al-Fatiha": "ابدأ بسورة الفاتحة",
   "{0} versets": "عدد الآيات: {0}",
@@ -110,7 +107,6 @@ const AR = {
   "Sourate {0} ({1}), verset {2} :": "سورة {0} ({1})، الآية {2}:",
   "À apprendre : sourate {0} ({1}), verset {2} :": "للحفظ: سورة {0} ({1})، الآية {2}:",
   "À apprendre : sourate {0} ({1}), versets {2} à {3} :": "للحفظ: سورة {0} ({1})، من الآية {2} إلى الآية {3}:",
-  "Pour écouter, apprendre et réviser le Coran verset par verset :": "للاستماع إلى القرآن الكريم وحفظه ومراجعته آية بآية:",
   "Copié : collez-le dans votre message": "تم النسخ: ألصقه في رسالتك",
   "Copiez ce lien :": "انسخ هذا الرابط:"
 };

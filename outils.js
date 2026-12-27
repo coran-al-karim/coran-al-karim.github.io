@@ -148,7 +148,6 @@ $("shPassage").onclick = () => {
   $("dlgPartage").close();
   envoyer(nomSourate(idx), T(a === b ? "À apprendre : sourate {0} ({1}), verset {2} :" : "À apprendre : sourate {0} ({1}), versets {2} à {3} :", nomSourate(idx), idx + 1, a + 1, b + 1), lienVers(idx, a, b));
 };
-$("partagerSite").onclick = () => envoyer(T("Révision du Coran"), T("Pour écouter, apprendre et réviser le Coran verset par verset :"), adresse());
 
 // Un lien reçu s'ouvre au bon endroit, en pause : les navigateurs exigent un appui pour lancer le son
 function ouvrirLien(l) {

@@ -17,7 +17,7 @@ function accueilTextes() {
   $("nomRecitateur").hidden = enArabe();   // déjà écrit en arabe juste au-dessus
   $("recitateur").textContent = PROF.accueil;
   $("recitateur").hidden = !PROF.accueil;
-  $("credit").textContent = T("Récitation : {0} (Al-Fatiha et Juz ‘Amma), {1} pour les autres sourates (EveryAyah.com).", enArabe() ? PROF.nomArabe.replace("القارئ ", "") : PROF.nom, nomDe(DEMO));
+  $("credit").textContent = enArabe() ? PROF.nomArabe : $("nomRecitateur").textContent;
 }
 accueilTextes();
 reprise();
