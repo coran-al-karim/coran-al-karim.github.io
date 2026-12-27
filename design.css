@@ -71,8 +71,6 @@ h1{font:600 clamp(2.5rem,6.6vw,4.4rem)/1.03 var(--titre);margin:.12em 0 .35em}
 .nom-recitateur{margin-top:20px!important;font-size:1.15rem;font-weight:700}
 .nom-recitateur .nom-ar{display:block;font-size:1.7rem;line-height:1.6;color:var(--or)}
 @media (min-width:641px){.nom-recitateur .nom-ar{text-align:left}}
-.etat{display:inline-block;margin-top:4px;padding:1px 10px;border-radius:12px;background:var(--eclat);font-size:.9rem;font-weight:500}
-.bilan{max-width:1100px;margin:0 auto 12px}
 .plein-or{min-height:52px;border:0;border-radius:26px;background:var(--or);color:var(--vert);font-weight:700;font-size:1.06rem;padding:8px 24px}
 .contour{min-height:48px;border:1.5px solid var(--vert3);border-radius:24px;background:none;font-weight:500;padding:6px 18px}
 .pied .contour{border-color:var(--or);margin-bottom:16px}

@@ -9,7 +9,6 @@ const AR = {
   "Filtrer les sourates": "تصفية السور",
   "Toutes": "كل السور",
   "Juz ‘Amma": "جزء عمّ",
-  "Mon suivi": "متابعتي",
   "Partager le site": "شارك الموقع",
   "Texte arabe et pages du mushaf de Médine : Quran.com, lecture de Hafs d’après ‘Asim.": "النص القرآني وصفحات مصحف المدينة من موقع Quran.com، برواية حفص عن عاصم.",
   "Page {0}": "الصفحة {0}",
@@ -33,8 +32,6 @@ const AR = {
   "Reprendre : {0}, verset {1}": "متابعة: سورة {0}، الآية {1}",
   "Commencer par Al-Fatiha": "ابدأ بسورة الفاتحة",
   "{0} versets": "عدد الآيات: {0}",
-  "Sourates apprises : {0} sur 114. Les plus anciennes révisions sont en premier.": "السور المحفوظة: {0} من 114. الأقدم مراجعةً أولًا.",
-  "Rien pour l’instant. Ouvrez une sourate, touchez « Outils », puis indiquez si elle est en cours ou apprise.": "لا شيء حتى الآن. افتح سورة، والمس «أدوات»، ثم حدّد هل هي قيد الحفظ أم محفوظة.",
   "Aucune sourate trouvée": "لم يتم العثور على أي سورة",
   // Lecture
   "Retour à la liste": "العودة إلى القائمة",
@@ -94,17 +91,6 @@ const AR = {
   "Répétition arrêtée": "توقّف التكرار",
   // Outils
   "Outils": "أدوات",
-  "Où j’en suis": "أين وصلت",
-  "Suivi de la sourate": "متابعة السورة",
-  "À apprendre": "للحفظ",
-  "En cours": "قيد الحفظ",
-  "Apprise": "محفوظة",
-  "Apprise, révisée {0}": "محفوظة، آخر مراجعة: {0}",
-  "Dernière révision : {0}.": "آخر مراجعة: {0}.",
-  "Noté seulement sur cet appareil.": "يُحفظ على هذا الجهاز فقط.",
-  "Je viens de la réviser": "راجعتها الآن",
-  "aujourd’hui": "اليوم",
-  "hier": "أمس",
   "Réglages": "الإعدادات",
   "Vitesse": "السرعة",
   "Lente": "بطيئة",
@@ -136,10 +122,6 @@ const enArabe = () => langue === "ar";
 function T(phrase, ...valeurs) {
   const s = enArabe() ? AR[phrase] ?? phrase : phrase;
   return s.replace(/\{(\d)\}/g, (_, i) => valeurs[i]);
-}
-function ilYaJours(j) {
-  if (!enArabe()) return `il y a ${j} jours`;
-  return j === 2 ? "قبل يومين" : j <= 10 ? `قبل ${j} أيام` : `قبل ${j} يومًا`;
 }
 
 // Textes fixes de la page : on retient la phrase française d'origine de chacun

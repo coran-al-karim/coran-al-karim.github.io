@@ -57,22 +57,17 @@ function liste() {
   const q = simple($("search").value).replace(/^سوره /, "");
   const ul = $("list");
   ul.innerHTML = "";
-  const mien = filtre === "suivi", nbSu = apprises().length;
-  $("bilan").hidden = !mien || !nbSu;
-  $("bilan").textContent = T("Sourates apprises : {0} sur 114. Les plus anciennes révisions sont en premier.", nbSu);
-  (mien ? ordreSuivi() : sourates.map((_, i) => i)).forEach(i => {
-    const [num, tr, fr, ar] = sourates[i];
+  sourates.forEach(([num, tr, fr, ar], i) => {
     if (filtre === "amma" && num < 78) return;
     if (q && ![tr, fr, ar].some(x => simple(x).includes(q)) && String(num) !== q) return;
     const nb = T("{0} versets", QURAN[i].length);
     const li = document.createElement("li");
     li.innerHTML = `<button class="item${i === idx ? " joue" : ""}"><span class="num">${num}</span>
-      <span class="noms">${enArabe() ? `<span class="tr titre-ar">${ar}</span><span class="fr">${nb}</span>` : `<span class="tr">${tr}</span><span class="fr">${fr}, ${nb}</span>`}${suivi[num] ? `<span class="etat">${texteSuivi(num)}</span>` : ""}</span>
-      ${enArabe() ? "" : `<span class="ar" lang="ar" dir="rtl">${ar}</span>`}</button>`;
+      <span class="noms">${enArabe() ? `<span class="tr titre-ar">${ar}</span><span class="fr">${nb}</span>` : `<span class="tr">${tr}</span><span class="fr">${fr}, ${nb}</span>`}</span>      ${enArabe() ? "" : `<span class="ar" lang="ar" dir="rtl">${ar}</span>`}</button>`;
     li.firstChild.onclick = () => ouvrir(i);
     ul.appendChild(li);
   });
-  if (!ul.children.length) ul.innerHTML = `<li class="vide">${T(mien && !q ? "Rien pour l’instant. Ouvrez une sourate, touchez « Outils », puis indiquez si elle est en cours ou apprise." : "Aucune sourate trouvée")}</li>`;
+  if (!ul.children.length) ul.innerHTML = `<li class="vide">${T("Aucune sourate trouvée")}</li>`;
 }
 
 /* ---------- Pages du mushaf de Médine : 15 lignes, une police par page (Quran.com) ----------

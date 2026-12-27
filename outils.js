@@ -1,4 +1,4 @@
-// Outils d'apprentissage : passage à répéter, texte caché, partage, suivi.
+// Outils d'apprentissage : passage à répéter, texte caché, partage.
 // Tout ce qui est noté ici reste sur l'appareil de l'élève.
 const lirePref = (cle, defaut) => { try { return JSON.parse(localStorage.getItem(cle)) ?? defaut; } catch { return defaut; } };
 const garder = (cle, valeur) => { try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch {} };
@@ -46,7 +46,7 @@ for (const b of document.querySelectorAll("[data-quoi]")) b.onclick = () => { ch
 for (const b of document.querySelectorAll("[data-fois]")) b.onclick = () => { choix.rp = +b.dataset.fois; majRepeter(); };
 
 $("outils").onclick = () => {
-  majReglages(); majSuivi();
+  majReglages();
   $("dlgOutils").showModal();
   $("dlgOutils").scrollTop = 0;
 };
@@ -171,33 +171,3 @@ addEventListener("popstate", () => {
     ouvrirLien(l);
   } else if (!l) fermer();
 });
-
-/* ---------- Suivi : ce que l'élève indique lui-même ---------- */
-let suivi = lirePref("suivi", {});
-const JOUR = 864e5, minuit = t => new Date(t).setHours(0, 0, 0, 0);
-function ilYA(t) {
-  const j = Math.round((minuit(Date.now()) - minuit(t)) / JOUR);
-  return j <= 0 ? T("aujourd’hui") : j === 1 ? T("hier") : ilYaJours(j);
-}
-function texteSuivi(num) {
-  const s = suivi[num];
-  return !s ? "" : s.e === "cours" ? T("En cours") : T("Apprise, révisée {0}", ilYA(s.r));
-}
-const apprises = () => Object.keys(suivi).filter(n => suivi[n].e === "su").map(Number);
-// Sourates en cours d'abord, puis apprises, la plus ancienne révision en premier
-function ordreSuivi() {
-  return Object.keys(suivi).map(Number).sort((a, b) =>
-    (suivi[a].e === "su") - (suivi[b].e === "su") || (suivi[a].e === "su" ? suivi[a].r - suivi[b].r : a - b)).map(n => n - 1);
-}
-function majSuivi() {
-  const s = suivi[idx + 1];
-  for (const b of document.querySelectorAll("[data-suivi]")) b.setAttribute("aria-pressed", (s?.e || "") === b.dataset.suivi);
-  $("revisee").hidden = s?.e !== "su";
-  $("suiviTxt").textContent = s?.e === "su" ? T("Dernière révision : {0}.", ilYA(s.r)) : T("Noté seulement sur cet appareil.");
-}
-for (const b of document.querySelectorAll("[data-suivi]")) b.onclick = () => {
-  const e = b.dataset.suivi, num = idx + 1;
-  if (!e) delete suivi[num]; else if (suivi[num]?.e !== e) suivi[num] = { e, r: Date.now() };
-  garder("suivi", suivi); majSuivi(); liste();
-};
-$("revisee").onclick = () => { suivi[idx + 1].r = Date.now(); garder("suivi", suivi); majSuivi(); liste(); };

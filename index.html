@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Amiri+Quran&family=Amiri:wght@700&family=Reem+Kufi:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="design.css?v=14">
+<link rel="stylesheet" href="design.css?v=15">
 </head>
 <body>
 <div id="accueil">
@@ -38,10 +38,8 @@
       <div class="filtres" role="group" aria-label="Filtrer les sourates">
         <button data-f="tout" aria-pressed="true">Toutes</button>
         <button data-f="amma" aria-pressed="false">Juz ‘Amma</button>
-        <button data-f="suivi" aria-pressed="false">Mon suivi</button>
       </div>
     </div>
-    <p class="bilan" id="bilan" hidden></p>
     <ul id="list"></ul>
   </main>
 
@@ -126,14 +124,6 @@
 <dialog class="feuille" id="dlgOutils" aria-labelledby="dlgOutilsT">
   <div class="feuille-tete"><h2 id="dlgOutilsT">Outils</h2><button data-fermer>Fermer</button></div>
   <section>
-    <h3>Où j’en suis</h3>
-    <div class="segments" role="group" aria-label="Suivi de la sourate">
-      <button data-suivi="">À apprendre</button><button data-suivi="cours">En cours</button><button data-suivi="su">Apprise</button>
-    </div>
-    <p class="note" id="suiviTxt"></p>
-    <button class="contour" id="revisee">Je viens de la réviser</button>
-  </section>
-  <section>
     <h3>Réglages</h3>
     <p class="etiquette">Vitesse</p>
     <div class="segments" role="group" aria-label="Vitesse">
@@ -185,9 +175,9 @@
 <script src="audios.js?v=5"></script>
 <script src="mushaf.js?v=11"></script>
 <script src="tajwid.js?v=12"></script>
-<script src="langue.js?v=14"></script>
-<script src="app.js?v=14"></script>
-<script src="outils.js?v=14"></script>
+<script src="langue.js?v=15"></script>
+<script src="app.js?v=15"></script>
+<script src="outils.js?v=15"></script>
 <script src="accueil.js?v=7"></script>
 </body>
 </html>
