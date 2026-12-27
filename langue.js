@@ -33,8 +33,8 @@ const AR = {
   "Verset suivant": "الآية التالية",
   "Lecture": "تشغيل",
   "Pause": "إيقاف مؤقت",
-  "Sourate préc.": "السورة السابقة",
-  "Sourate suiv.": "السورة التالية",
+  "Sourate précédente": "السورة السابقة",
+  "Sourate suivante": "السورة التالية",
   "Cacher le texte": "إخفاء النص",
   "Montrer le texte": "إظهار النص",
   "Partager": "مشاركة",
@@ -148,7 +148,7 @@ const fixes = [];
     const n = w.currentNode, fr = n.data.trim().replace(/\s+/g, " ");
     if (AR[fr]) fixes.push(() => { n.data = T(fr) + " "; });
   }
-  for (const nom of ["aria-label", "placeholder"]) for (const e of document.querySelectorAll(`[${nom}]`)) {
+  for (const nom of ["aria-label", "title", "placeholder"]) for (const e of document.querySelectorAll(`[${nom}]`)) {
     const fr = e.getAttribute(nom);
     if (AR[fr]) fixes.push(() => e.setAttribute(nom, T(fr)));
   }
@@ -168,7 +168,7 @@ function choisirLangue(l) {
   try { localStorage.setItem("langue", l); } catch {}
   traduirePage();
   accueilTextes(); reprise(); liste(); majRec();
-  $("cacherTxt").textContent = T(cache ? "Montrer le texte" : "Cacher le texte");
+  nommerCacher();
   if (idx >= 0) { entete(); message(""); delete $("play").dataset.i; etat(); paginer(); }
 }
 for (const b of document.querySelectorAll(".langues [data-langue]")) b.onclick = () => choisirLangue(b.dataset.langue);

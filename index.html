@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Amiri+Quran&family=Amiri:wght@700&family=Reem+Kufi:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="design.css?v=8">
+<link rel="stylesheet" href="design.css?v=9">
 </head>
 <body>
 <div id="accueil">
@@ -79,15 +79,15 @@
       <div class="temps"><span id="pos"></span><span id="tps" dir="ltr"></span></div>
     </div>
     <div class="controles">
-      <button class="saut" id="sPrec">Sourate préc.</button>
+      <button class="saut" id="sPrec" aria-label="Sourate précédente" title="Sourate précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14"/><path class="pleine" d="M19 5v14L9 12z"/></svg></button>
       <button class="mini" id="vPrec" aria-label="Verset précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="play" id="play" aria-label="Lecture"></button>
       <button class="mini" id="vSuiv" aria-label="Verset suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-      <button class="saut" id="sSuiv">Sourate suiv.</button>
+      <button class="saut" id="sSuiv" aria-label="Sourate suivante" title="Sourate suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14"/><path class="pleine" d="M5 5v14l10-7z"/></svg></button>
     </div>
     <div class="actions">
-      <button id="cacher" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.800"/><path class="barre-oeil" d="M4 20L20 4"/></svg><span id="cacherTxt">Cacher le texte</span></button>
-      <button id="partager"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.600"/><circle cx="6" cy="12" r="2.600"/><circle cx="18" cy="19" r="2.600"/><path d="M8.300 10.700l7.400-4.400M8.300 13.300l7.400 4.400"/></svg><span>Partager</span></button>
+      <button id="cacher" aria-pressed="false" aria-label="Cacher le texte" title="Cacher le texte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.800"/><path class="barre-oeil" d="M4 20L20 4"/></svg></button>
+      <button id="partager" aria-label="Partager" title="Partager"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.600"/><circle cx="6" cy="12" r="2.600"/><circle cx="18" cy="19" r="2.600"/><path d="M8.300 10.700l7.400-4.400M8.300 13.300l7.400 4.400"/></svg></button>
     </div>
   </footer>
 
@@ -182,9 +182,9 @@
 <script src="sourates.js"></script>
 <script src="quran.js"></script>
 <script src="audios.js?v=5"></script>
-<script src="langue.js?v=8"></script>
+<script src="langue.js?v=9"></script>
 <script src="app.js?v=8"></script>
-<script src="outils.js?v=8"></script>
+<script src="outils.js?v=9"></script>
 <script src="accueil.js?v=7"></script>
 </body>
 </html>

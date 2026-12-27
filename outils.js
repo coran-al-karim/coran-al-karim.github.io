@@ -81,7 +81,10 @@ function cacherTexte(oui) {
   $("texte").classList.toggle("cache", oui);
   for (const e of $("flux").querySelectorAll(".vu")) e.classList.remove("vu");
   $("cacher").setAttribute("aria-pressed", oui);
-  $("cacherTxt").textContent = T(oui ? "Montrer le texte" : "Cacher le texte");
+  nommerCacher();
+}
+function nommerCacher() {
+  for (const a of ["aria-label", "title"]) $("cacher").setAttribute(a, T(cache ? "Montrer le texte" : "Cacher le texte"));
 }
 $("cacher").onclick = () => {
   cacherTexte(!cache);
