@@ -70,7 +70,7 @@ const AR = {
   "10 fois": "10 مرات",
   "À l’infini": "بلا توقف",
   "Plus d’options": "خيارات أخرى",
-  "Dans la partie, répéter aussi chaque verset": "تكرار كل آية داخل المقطع أيضًا",
+  "Répéter aussi chaque verset": "تكرار كل آية أيضًا",
   "Non": "لا",
   "Silence après chaque verset, pour le réciter": "صمت بعد كل آية لتردّدها",
   "Aucun": "بدون",
@@ -97,7 +97,6 @@ const AR = {
   "Petite": "صغير",
   "Grande": "كبير",
   "Très grande": "كبير جدًا",
-  "Répéter toute la sourate": "تكرار السورة كاملة",
   // Partage
   "Le lien s’ouvre directement au bon endroit.": "يفتح الرابط في الموضع المطلوب مباشرة.",
   "Toute la sourate": "السورة كاملة",

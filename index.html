@@ -97,7 +97,7 @@
   <div class="feuille-tete"><h2 id="dlgRepeterT">Répéter</h2><button data-fermer>Fermer</button></div>
   <section>
     <div class="segments grands" role="group" aria-label="Que répéter">
-      <button data-quoi="verset" id="quoiVerset"></button><button data-quoi="partie">Une partie</button>
+      <button data-quoi="verset" id="quoiVerset"></button><button data-quoi="partie">Une partie</button><button data-quoi="sourate">Toute la sourate</button>
     </div>
     <div class="champs partie" id="pChamps">
       <label>Du verset <select id="pDe"></select></label>
@@ -107,10 +107,10 @@
     <div class="segments grands" role="group" aria-label="Combien de fois">
       <button data-fois="1">1 fois</button><button data-fois="3">3 fois</button><button data-fois="0">À l’infini</button>
     </div>
-    <details class="plus">
+    <details class="plus" id="pPlus">
       <summary>Plus d’options</summary>
       <div class="champs">
-        <label class="large" id="pVersetBloc">Dans la partie, répéter aussi chaque verset
+        <label class="large" id="pVersetBloc">Répéter aussi chaque verset
           <select id="pVerset"><option value="1">Non</option><option value="2">2 fois</option><option value="3">3 fois</option><option value="5">5 fois</option><option value="10">10 fois</option></select></label>
         <label class="large">Silence après chaque verset, pour le réciter
           <select id="pPause"><option value="0">Aucun</option><option value="1">Aussi long que le verset</option><option value="1.5">Un peu plus long</option><option value="2">Deux fois plus long</option></select></label>
@@ -146,7 +146,6 @@
     <div class="segments taille" role="group" aria-label="Taille du texte">
       <button data-zoom="0.85">Petite</button><button data-zoom="1">Normale</button><button data-zoom="1.2">Grande</button><button data-zoom="1.45">Très grande</button>
     </div>
-    <button class="contour bascule" id="sBoucle" aria-pressed="false">Répéter toute la sourate</button>
   </section>
 </dialog>
 
@@ -169,14 +168,14 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="auto"></audio>
 
-<script src="langue.js?v=19"></script>
+<script src="langue.js?v=20"></script>
 <script src="sourates.js"></script>
 <script src="quran.js"></script>
 <script src="audios.js?v=5"></script>
 <script src="mushaf.js?v=11"></script>
 <script src="tajwid.js?v=12"></script>
-<script src="app.js?v=18"></script>
-<script src="outils.js?v=16"></script>
+<script src="app.js?v=20"></script>
+<script src="outils.js?v=20"></script>
 <script src="accueil.js?v=16"></script>
 </body>
 </html>

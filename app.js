@@ -10,7 +10,6 @@ suivantAudio.preload = "auto";
 let idx = -1;        // sourate ouverte (0..113)
 let v = 0;           // verset en cours (0 = premier) ; -1 = avant le verset 1 (basmala)
 let mode = "demo";
-let boucleS = false;
 let calage = null;   // débuts notés pendant le calage
 let seance = null;   // passage à répéter : { a, b, rv, rp, pause, nv, np }
 let attente = null;  // silence laissé à l'élève pour réciter : { suite, timer }
@@ -393,7 +392,7 @@ function annulerAttente() { if (attente) { clearTimeout(attente.timer); attente 
 function finVerset() {
   const s = seance;
   let cible = v, fini = false;
-  if (++s.nv >= s.rv) {
+  if (++s.nv >= s.rv || v < 0) {   // la basmala n'est pas répétée comme un verset
     s.nv = 0;
     if (v < s.b) cible = v + 1;
     else if (++s.np < s.rp) cible = s.a;
@@ -407,7 +406,7 @@ function finVerset() {
     else if (mode === "demo" && cible === v) { aSuivre = true; audio.currentTime = 0; lire(); etat(); }
     else placer(cible);
   };
-  if (!s.pause) return suite();
+  if (!s.pause || v < 0) return suite();
   const duree = mode === "demo" ? audio.duration : finDe(v) - debutDe(v);
   attente = { suite, timer: setTimeout(suite, duree * s.pause * 1000 / vitesse) };
   audio.pause(); etat();
@@ -423,11 +422,7 @@ function finSeance() {
   etat();
 }
 function finSourate() {
-  if (boucleS) {
-    v = premier();
-    if (mode === "demo") chargerVerset(); else audio.currentTime = 0;
-    surligner(); lire();
-  } else if (idx < 113) {
+  if (idx < 113) {
     if (!cache) return ouvrir(idx + 1);
     const i = idx;   // texte caché : le dernier verset reste visible un instant
     setTimeout(() => { if (idx === i && audio.ended && !$("np").hidden) ouvrir(i + 1); }, 2500);
@@ -511,7 +506,7 @@ function etat() {
   if (!audio.paused || !audio.seeking) suivrePage();
 }
 function texteRepetition(s) {
-  const quoi = s.a === s.b ? T("Verset {0}", s.a + 1) : T("Versets {0} à {1}", s.a + 1, s.b + 1);
+  const quoi = s.a === premier() && s.b === versets().length - 1 ? T("Toute la sourate") : s.a === s.b ? T("Verset {0}", s.a + 1) : T("Versets {0} à {1}", s.a + 1, s.b + 1);
   return s.rp !== Infinity ? T("{0}, {1} sur {2}", quoi, s.np + 1, s.rp) : s.np ? T("{0}, {1}e fois", quoi, s.np + 1) : T("{0}, 1re fois", quoi);
 }
 function toast(m, duree = 2200) {
@@ -535,7 +530,6 @@ $("vBoucle").onclick = () => {
   if (seance) { arreterSeance(); return toast(T("Répétition arrêtée")); }
   ouvrirRepeter();
 };
-$("sBoucle").onclick = () => { boucleS = !boucleS; majReglages(); };
 $("texte").onclick = e => {
   const s = e.target.closest(".v");
   if (!s || calage || getSelection().toString()) return;

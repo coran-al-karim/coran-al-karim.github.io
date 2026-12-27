@@ -20,29 +20,31 @@ function lierPassage(de, a) {
 lierPassage($("pDe"), $("pA"));
 lierPassage($("shDe"), $("shA"));
 
-/* ---------- Répéter : le verset en cours ou une partie ; 1 fois, 3 fois ou à l'infini ---------- */
+/* ---------- Répéter : le verset en cours, une partie ou toute la sourate ; 1 fois, 3 fois ou à l'infini ---------- */
 const reglagesRepeter = () => {
   const r = { rv: 1, rp: 0, pause: 0, ...lirePref("repeter", {}) };
   return r;
 };
-let choix = { partie: false, rp: 0 };
+let choix = { quoi: "verset", rp: 0 };
 function majRepeter() {
-  for (const b of document.querySelectorAll("[data-quoi]")) b.setAttribute("aria-pressed", (b.dataset.quoi === "partie") === choix.partie);
+  for (const b of document.querySelectorAll("[data-quoi]")) b.setAttribute("aria-pressed", b.dataset.quoi === choix.quoi);
   for (const b of document.querySelectorAll("[data-fois]")) b.setAttribute("aria-pressed", +b.dataset.fois === choix.rp);
-  $("pChamps").hidden = $("pVersetBloc").hidden = !choix.partie;
+  $("pChamps").hidden = choix.quoi !== "partie";
+  $("pVersetBloc").hidden = choix.quoi === "verset";
 }
 function ouvrirRepeter() {
   const ici = Math.max(0, v), r = reglagesRepeter();
-  choix = { partie: !!r.partie, rp: r.rp };
+  choix = { quoi: r.quoi || (r.partie ? "partie" : "verset"), rp: r.rp };
   $("quoiVerset").textContent = T("Le verset {0}", ici + 1); $("quoiVerset").dataset.i = ici;
   remplirVersets($("pDe"), ici);
   remplirVersets($("pA"), Math.min(ici + 2, versets().length - 1));
   $("pVerset").value = r.rv; $("pPause").value = r.pause;
+  $("pPlus").open = r.rv > 1 || r.pause > 0;   // une option déjà choisie reste visible
   majRepeter();
   $("dlgRepeter").showModal();
   $("dlgRepeter").scrollTop = 0;
 }
-for (const b of document.querySelectorAll("[data-quoi]")) b.onclick = () => { choix.partie = b.dataset.quoi === "partie"; majRepeter(); };
+for (const b of document.querySelectorAll("[data-quoi]")) b.onclick = () => { choix.quoi = b.dataset.quoi; majRepeter(); };
 for (const b of document.querySelectorAll("[data-fois]")) b.onclick = () => { choix.rp = +b.dataset.fois; majRepeter(); };
 
 $("outils").onclick = () => {
@@ -51,10 +53,11 @@ $("outils").onclick = () => {
   $("dlgOutils").scrollTop = 0;
 };
 $("pGo").onclick = () => {
-  const r = { partie: choix.partie, rp: choix.rp, rv: +$("pVerset").value, pause: +$("pPause").value };
+  const r = { quoi: choix.quoi, rp: choix.rp, rv: +$("pVerset").value, pause: +$("pPause").value };
   garder("repeter", r);
   $("dlgRepeter").close();
-  if (r.partie) demarrerSeance(+$("pDe").value, +$("pA").value, r);
+  if (r.quoi === "sourate") demarrerSeance(premier(), versets().length - 1, r);   // depuis la basmala
+  else if (r.quoi === "partie") demarrerSeance(+$("pDe").value, +$("pA").value, r);
   else demarrerSeance(+$("quoiVerset").dataset.i, +$("quoiVerset").dataset.i, { ...r, rv: 1 });
 };
 
@@ -65,7 +68,6 @@ appliquerVitesse();
 function majReglages() {
   for (const b of document.querySelectorAll("[data-vitesse]")) b.setAttribute("aria-pressed", +b.dataset.vitesse === vitesse);
   for (const b of document.querySelectorAll("[data-zoom]")) b.setAttribute("aria-pressed", +b.dataset.zoom === zoom);
-  $("sBoucle").setAttribute("aria-pressed", boucleS);
   for (const b of document.querySelectorAll("[data-vue]")) b.setAttribute("aria-pressed", b.dataset.vue === vue);
   for (const e of document.querySelectorAll(".taille")) e.hidden = vue !== "texte";
   $("legende").hidden = !enTajwid();
@@ -130,7 +132,7 @@ $("partager").onclick = () => {
   const ici = Math.max(0, v);
   $("shVerset").textContent = T("Le verset {0}", ici + 1);
   $("shVerset").dataset.i = ici;
-  remplirVersets($("shDe"), seance ? seance.a : ici);
+  remplirVersets($("shDe"), seance ? Math.max(0, seance.a) : ici);
   remplirVersets($("shA"), seance ? seance.b : Math.min(ici + 4, versets().length - 1));
   $("dlgPartage").showModal();
 };
