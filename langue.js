@@ -111,9 +111,8 @@ const AR = {
   "Copiez ce lien :": "انسخ هذا الرابط:"
 };
 
-// Au premier passage, on suit la langue du téléphone ; ensuite, le choix de l'élève
-let langue = "fr";
-try { langue = localStorage.getItem("langue") || (/^ar\b/i.test(navigator.language) ? "ar" : "fr"); } catch {}
+// Le site s'ouvre toujours en arabe ; le bouton fait passer en français
+let langue = "ar";
 const enArabe = () => langue === "ar";
 function T(phrase, ...valeurs) {
   const s = enArabe() ? AR[phrase] ?? phrase : phrase;
@@ -134,6 +133,7 @@ const fixes = [];
   }
 }
 function traduirePage() {
+  document.documentElement.classList.remove("charge");
   document.documentElement.lang = langue;
   document.documentElement.dir = enArabe() ? "rtl" : "ltr";
   document.title = T("Révision du Coran");
@@ -145,7 +145,6 @@ function traduirePage() {
 }
 function choisirLangue(l) {
   langue = l;
-  try { localStorage.setItem("langue", l); } catch {}
   traduirePage();
   accueilTextes(); reprise(); liste();
   nommerCacher();

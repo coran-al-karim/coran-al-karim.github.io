@@ -11,6 +11,9 @@
 [hidden]{display:none!important}
 html{background:var(--vert)}
 body{margin:0;color:var(--encre);font:17px/1.5 var(--latin);overflow-x:clip}
+/* Rien ne s'affiche avant la traduction, pour ne pas voir passer le français */
+.charge body{visibility:hidden;animation:montrer 0s 3s forwards}
+@keyframes montrer{to{visibility:visible}}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible,.texte:focus-visible{outline:3px solid #c98d1f;outline-offset:2px}
 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
