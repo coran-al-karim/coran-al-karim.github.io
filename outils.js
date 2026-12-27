@@ -1,6 +1,6 @@
 // Outils d'apprentissage : passage à répéter, texte caché, partage.
 // Tout ce qui est noté ici reste sur l'appareil de l'élève.
-const lirePref = (cle, defaut) => { try { return JSON.parse(localStorage.getItem(cle)) ?? defaut; } catch { return defaut; } };
+const lirePref = (cle, defaut) => { try { const x = JSON.parse(localStorage.getItem(cle)); return x === null ? defaut : x; } catch { return defaut; } };
 const garder = (cle, valeur) => { try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch {} };
 // Message partagé : toujours en arabe puis en français, quelle que soit la langue du site
 function deuxLangues(phrase, ...versetsCites) {
@@ -8,9 +8,17 @@ function deuxLangues(phrase, ...versetsCites) {
   return mettre(AR[phrase], sourates[idx][3]) + "\n" + mettre(phrase, sourates[idx][1]);
 }
 const titrePartage = () => sourates[idx][3] + " - " + sourates[idx][1];
-const nomSourate = i => sourates[i][enArabe() ? 3 : 1];
 
 /* ---------- Fenêtres ---------- */
+// Anciens téléphones sans <dialog> : on ajoute nous-mêmes l'ouverture, la fermeture et le fond sombre
+if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) {
+  const fond = document.createElement("div"); fond.className = "fond-feuille"; fond.hidden = true; $("np").appendChild(fond);
+  for (const d of document.querySelectorAll("dialog")) {
+    d.classList.add("simulee");
+    d.showModal = () => { d.setAttribute("open", ""); fond.hidden = false; fond.onclick = d.close; };
+    d.close = () => { d.removeAttribute("open"); fond.hidden = true; };
+  }
+}
 for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", e => {
   if (e.target === d || e.target.closest("[data-fermer]")) d.close();
 });
@@ -115,6 +123,7 @@ $("cacher").onclick = () => {
 function montrerVerset(i) {
   if (cache) { vus.add(idx + ":" + i); marquer(); }
 }
+const lectureOuverte = () => !!(history.state && history.state.np);
 /* ---------- Partage : #101 (sourate), #101-2 (verset), #101-2-5 (passage) ---------- */
 const adresse = () => location.origin + location.pathname;
 function lienVers(i, a, b) {
@@ -162,20 +171,20 @@ $("shPassage").onclick = () => {
 function ouvrirLien(l) {
   ouvrir(l.i, false);
   // Les versets envoyés tournent à l'infini, quels que soient les réglages de l'élève
-  if (l.a !== undefined) demarrerSeance(l.a, l.b ?? l.a, { rv: 1, rp: 0, pause: 0 }, false);
+  if (l.a !== undefined) demarrerSeance(l.a, l.b === undefined ? l.a : l.b, { rv: 1, rp: 0, pause: 0 }, false);
   message(l.b !== undefined ? T("Versets {0} à {1} à apprendre : touchez lecture.", l.a + 1, l.b + 1) : T("Touchez lecture pour écouter."));
 }
 // Le bouton « retour » du téléphone ferme la sourate au lieu de quitter le site
 function noterOuverture(dejaOuvert) {
   const url = "#" + (idx + 1);
-  if (dejaOuvert || history.state?.np) history.replaceState({ np: 1 }, "", url);
+  if (dejaOuvert || lectureOuverte()) history.replaceState({ np: 1 }, "", url);
   else history.pushState({ np: 1 }, "", url);
 }
 addEventListener("popstate", () => {
   for (const d of document.querySelectorAll("dialog[open]")) d.close();
   const l = lireLien();
-  if (l && (!history.state?.np || $("np").hidden)) {
-    if (!history.state?.np) history.replaceState({ np: 1 }, "");
+  if (l && (!lectureOuverte() || $("np").hidden)) {
+    if (!lectureOuverte()) history.replaceState({ np: 1 }, "");
     ouvrirLien(l);
   } else if (!l) fermer();
 });

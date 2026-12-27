@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="charge">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Écouter les 114 sourates, suivre le texte arabe verset par verset et répéter un verset autant de fois que nécessaire.">
-<meta name="theme-color" content="#0b332c">
+<meta name="theme-color" content="#051a16">
 <title>Révision du Coran</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Révision du Coran">
@@ -13,34 +13,49 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-192.png">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Amiri+Quran&family=Amiri:wght@700&family=Reem+Kufi:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="design.css?v=19">
+<link rel="canonical" href="https://coran-al-karim.github.io/">
+<link rel="preload" href="titres.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="texte-ar.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="design.css?v=30">
 </head>
 <body>
 <div id="accueil">
   <header class="hero">
-    <div class="hero-texte">
-      <div class="langues" role="group" aria-label="Langue / اللغة"><button data-langue="ar" lang="ar">العربية</button><button data-langue="fr" lang="fr">Français</button></div>
-      <p class="salam" dir="rtl" lang="ar">السلام عليكم ورحمة الله وبركاته</p>
-      <h1>Révision du Coran</h1>
-      <p class="intro">Écoutez une sourate, suivez le verset qui s’éclaire, et répétez-le jusqu’à le connaître par cœur.</p>
-      <p class="nom-recitateur"><span class="nom-ar" id="nomArabe" lang="ar" dir="rtl"></span><span id="nomRecitateur"></span></p>
-      <p class="recitateur" id="recitateur" dir="rtl" lang="ar" hidden></p>
-      <button class="reprendre" id="reprendre"></button>
+    <div class="ciel" aria-hidden="true">
+      <svg class="etoiles" viewBox="0 0 400 400" preserveAspectRatio="xMidYMin slice"><g fill="#f7e6bd"><circle cx="26" cy="92" r="1"/><circle cx="58" cy="30" r=".8"/><circle cx="92" cy="66" r=".7"/><circle cx="140" cy="22" r=".9"/><circle cx="188" cy="48" r=".6"/><circle cx="246" cy="26" r=".8"/><circle cx="286" cy="74" r=".7"/><circle cx="352" cy="118" r="1"/><circle cx="380" cy="48" r=".8"/><circle cx="16" cy="188" r=".8"/><circle cx="70" cy="150" r=".6"/><circle cx="330" cy="196" r=".7"/><circle cx="384" cy="232" r=".8"/><circle cx="40" cy="252" r=".7"/></g><g class="scintille" fill="#fff3d0"><path d="M42 128l1.200 4.800 4.800 1.200-4.800 1.200-1.200 4.800-1.200-4.800-4.800-1.200 4.800-1.200z"/><path d="M364 160l1.200 4.800 4.800 1.200-4.800 1.200-1.200 4.800-1.200-4.800-4.800-1.200 4.800-1.200z"/></g><g class="scintille deux-t" fill="#fff3d0"><path d="M112 34l1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><path d="M22 214l1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g></svg>
+      <svg class="arc" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M1 100V27C1 13 34 11 50 1 66 11 99 13 99 27V100"/><path class="fin-arc" d="M4 100V28.500C4 16 35 13.500 50 4 65 13.500 96 16 96 28.500V100"/></svg>
+      <svg class="ville" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <path id="f" d="M-7 0v-15c0-6 4-9 7-13 3 4 7 7 7 13V0z"/>
+          <g id="m"><path d="M-13 0v-176h26V0zM-18-176h36v-7h-36zM-9-183v-62H9v62zM-14-245h28v-6h-28zM-6-251v-36H6v36zM-9-287C-9-299-4-303 0-312 4-303 9-299 9-287z"/><path d="M0-312v-14" stroke="#e2bd72" stroke-width="2"/><path d="M4.500-337a6 6 0 1 0 0 8.500 5 5 0 1 1 0-8.500z" fill="#e2bd72"/></g>
+          <g id="d"><path d="M-34 0h68v-12h-68zM-30-12C-42-36-18-52 0-68 18-52 42-36 30-12z"/><path d="M0-68v-12" stroke="#e2bd72" stroke-width="2"/></g>
+        </defs>
+        <g fill="#1b5746"><path d="M0 420V330h1200v90z"/><use href="#d" xlink:href="#d" x="60" y="332"/><use href="#d" xlink:href="#d" x="215" y="332"/><use href="#d" xlink:href="#d" x="385" y="318"/><use href="#d" xlink:href="#d" x="815" y="318"/><use href="#d" xlink:href="#d" x="985" y="332"/><use href="#d" xlink:href="#d" x="1140" y="332"/><use href="#m" xlink:href="#m" transform="translate(140 350) scale(.72)"/><use href="#m" xlink:href="#m" transform="translate(478 350) scale(.72)"/><use href="#m" xlink:href="#m" transform="translate(722 350) scale(.72)"/><use href="#m" xlink:href="#m" transform="translate(1060 350) scale(.72)"/></g>
+        <g fill="#0a2d26"><path d="M0 420v-46h300v-26h180v-26h240v26h180v26h300v46z"/><use href="#m" xlink:href="#m" x="420" y="390"/><use href="#m" xlink:href="#m" x="780" y="390"/><use href="#m" xlink:href="#m" transform="translate(296 400) scale(.86)"/><use href="#m" xlink:href="#m" transform="translate(904 400) scale(.86)"/><use href="#d" xlink:href="#d" x="358" y="350"/><use href="#d" xlink:href="#d" x="842" y="350"/><use href="#d" xlink:href="#d" x="482" y="324"/><use href="#d" xlink:href="#d" x="718" y="324"/><use href="#d" xlink:href="#d" x="90" y="376"/><use href="#d" xlink:href="#d" x="200" y="376"/><use href="#d" xlink:href="#d" x="1000" y="376"/><use href="#d" xlink:href="#d" x="1110" y="376"/><path d="M528 330v-54h144v54z"/></g>
+        <path d="M536 276c-26-56 24-86 64-122 40 36 90 66 64 122z" fill="#1f7f60"/><path d="M600 154c-26 40-34 76-30 122M600 154c26 40 34 76 30 122M600 154v122" fill="none" stroke="#0f5a43" stroke-width="2"/><path d="M546 262c-14-40 18-66 44-92-22 32-34 58-30 92z" fill="#fff" opacity=".13"/>
+        <path d="M526 276h148v6H526zM300 348h180v3H300zM720 348h180v3H720zM0 374h300v3H0zM900 374h300v3H900zM600 154v-30" fill="#e2bd72" stroke="#e2bd72" stroke-width="2.500"/><path d="M607 101a11 11 0 1 0 0 17 9 9 0 1 1 0-17z" fill="#e2bd72"/>
+        <g fill="#f6cf7f"><use href="#f" xlink:href="#f" x="552" y="318"/><use href="#f" xlink:href="#f" x="576" y="318"/><use href="#f" xlink:href="#f" x="600" y="318"/><use href="#f" xlink:href="#f" x="624" y="318"/><use href="#f" xlink:href="#f" x="648" y="318"/><path d="M578 420v-44c0-14 14-20 22-30 8 10 22 16 22 30v44z"/><g opacity=".8"><use href="#f" xlink:href="#f" x="330" y="394"/><use href="#f" xlink:href="#f" x="360" y="394"/><use href="#f" xlink:href="#f" x="390" y="394"/><use href="#f" xlink:href="#f" x="456" y="394"/><use href="#f" xlink:href="#f" x="492" y="394"/><use href="#f" xlink:href="#f" x="526" y="394"/><use href="#f" xlink:href="#f" x="674" y="394"/><use href="#f" xlink:href="#f" x="708" y="394"/><use href="#f" xlink:href="#f" x="744" y="394"/><use href="#f" xlink:href="#f" x="810" y="394"/><use href="#f" xlink:href="#f" x="840" y="394"/><use href="#f" xlink:href="#f" x="870" y="394"/></g></g>
+      </svg>
     </div>
-    <div class="arche" aria-hidden="true"><img src="fond.jpg" alt=""></div>
+    <div class="langues" role="group" aria-label="Langue / اللغة"><button data-langue="ar" lang="ar" aria-pressed="true">العربية</button><button data-langue="fr" lang="fr" aria-pressed="false">Français</button></div>
+    <div class="hero-texte">
+      <svg class="lanterne" viewBox="0 0 40 74" aria-hidden="true"><path d="M20 0v20" stroke="#e2bd72" stroke-width="1.500"/><path class="lueur" d="M11 34h18l3 20-6 10H14L8 54z" fill="#f9dc97" stroke="none"/><path d="M12 34c0-7 5-9 8-14 3 5 8 7 8 14zM9 34h22M11 34L8 54l6 10h12l6-10-3-20M20 34v30M8 54h24M16 64v4h8v-4M20 68v5" fill="none" stroke="#e2bd72" stroke-width="1.500"/></svg>
+      <p class="salam" dir="rtl" lang="ar">السلام عليكم ورحمة الله وبركاته</p>
+      <h1 data-t="Révision du Coran">مراجعة القرآن الكريم</h1>
+      <p class="intro" data-t="Écoutez une sourate, suivez le verset qui s’éclaire, et répétez-le jusqu’à le connaître par cœur.">استمع إلى السورة، وتابع الآية المضيئة، وكرّرها حتى تحفظها.</p>
+      <p class="nom-recitateur"><span class="nom-ar" id="nomArabe" lang="ar" dir="rtl">القارئ محمد الحداد</span><span id="nomRecitateur" hidden></span></p>
+      <button class="reprendre" id="reprendre">ابدأ بسورة الفاتحة</button>
+    </div>
   </header>
 
   <main class="liste">
-    <div class="outils">
-      <input id="search" type="search" placeholder="Nom ou numéro de sourate" aria-label="Rechercher une sourate">
-      <div class="filtres" role="group" aria-label="Filtrer les sourates">
-        <button data-f="tout" aria-pressed="true">Toutes</button>
-        <button data-f="amma" aria-pressed="false">Juz ‘Amma</button>
-      </div>
+    <p class="recitateur" id="recitateur" dir="rtl" lang="ar">مرحبًا بكم في تلاوة القرآن الكريم بصوت القارئ محمد الحداد، برواية حفص عن عاصم وبتجويد متقن</p>
+    <div class="cherche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><input id="search" type="search" placeholder="اسم السورة أو رقمها" data-p="Nom ou numéro de sourate" aria-label="Rechercher une sourate" autocomplete="off"></div>
+    <div class="filtres" role="group" aria-label="Filtrer les sourates">
+      <button data-f="tout" aria-pressed="true" data-t="Toutes">كل السور</button><button data-f="amma" aria-pressed="false" data-t="Juz ‘Amma">جزء عمّ</button>
     </div>
     <ul id="list"></ul>
+    <noscript><p>Activez JavaScript pour écouter le Coran. فعّل جافاسكريبت للاستماع إلى القرآن.</p></noscript>
   </main>
 
   <footer class="pied">
@@ -171,14 +186,8 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="auto"></audio>
 
-<script src="langue.js?v=23"></script>
-<script src="sourates.js"></script>
-<script src="quran.js"></script>
-<script src="audios.js?v=5"></script>
-<script src="mushaf.js?v=11"></script>
-<script src="tajwid.js?v=12"></script>
-<script src="app.js?v=22"></script>
-<script src="outils.js?v=23"></script>
-<script src="accueil.js?v=16"></script>
+<script src="langue.js?v=30"></script>
+<script src="sourates.js?v=30"></script>
+<script src="accueil.js?v=30"></script>
 </body>
 </html>

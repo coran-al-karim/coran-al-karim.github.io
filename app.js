@@ -3,19 +3,17 @@
 //  - "demo" : voix provisoire, un fichier par verset, pour les sourates sans enregistrement.
 const DEMO = { nom: "Al-Husary", nomArabe: "محمود خليل الحصري", url: "https://everyayah.com/data/Husary_64kbps/" };
 
-const $ = id => document.getElementById(id);
 const audio = $("audio"), suivantAudio = new Audio();
 suivantAudio.preload = "auto";
 
-let idx = -1;        // sourate ouverte (0..113)
 let v = 0;           // verset en cours (0 = premier) ; -1 = avant le verset 1 (basmala)
 let mode = "demo";
 let calage = null;   // débuts notés pendant le calage
 let seance = null;   // passage à répéter : { a, b, rv, rp, pause, nv, np }
 let attente = null;  // silence laissé à l'élève pour réciter : { suite, timer }
 let aPlacer = null;  // position à prendre dès que le fichier audio est prêt
-const enLecture = () => !audio.paused || !!attente?.timer;
-let aSuivre = true, filtre = "tout";
+const enLecture = () => !audio.paused || !!(attente && attente.timer);
+let aSuivre = true;
 let page = 0, nbPages = 1, parts = {};   // parts[verset] = [[page, part du verset lue sur cette page], ...]
 
 const ICONE = {
@@ -33,12 +31,14 @@ function calageLocal(num) {
   try { return JSON.parse(localStorage.getItem("calage-" + num)); } catch { return null; }
 }
 const illisibles = new Set();   // sourates dont l'enregistrement ne se lit pas sur cet appareil
+// Même enregistrement, deux emballages : .ogg partout, .caf pour les iPhone et iPad qui ne lisent pas le .ogg
+let emballage = audio.canPlayType("audio/ogg; codecs=opus") ? ".ogg" : ".caf";
 function prof(num = idx + 1) {
   const p = AUDIOS_PROF[num];
   if (!p || illisibles.has(num)) return null;
   const debuts = calageLocal(num) || p.debuts || [];
   const cale = debuts.length === QURAN[num - 1].length;
-  return { fichier: p.fichier, debuts, fin: p.fin, cale };
+  return { fichier: p.fichier.replace(".ogg", emballage), debuts, fin: p.fin, cale };
 }
 const cale = () => mode === "demo" || prof().cale;
 const debutDe = i => i < 0 ? 0 : prof().debuts[i];
@@ -48,27 +48,6 @@ const finDe = i => {
 };
 
 const nomDe = r => enArabe() ? r.nomArabe : r.nom;
-// Recherche : on ignore majuscules, accents, voyelles arabes et formes de l'alif
-const simple = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, "").replace(/ٱ/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[‘’'`]/g, "").trim();
-
-/* ---------- Accueil ---------- */
-function liste() {
-  const q = simple($("search").value).replace(/^سوره /, "");
-  const ul = $("list");
-  ul.innerHTML = "";
-  sourates.forEach(([num, tr, fr, ar], i) => {
-    if (filtre === "amma" && num < 78) return;
-    if (q && ![tr, fr, ar].some(x => simple(x).includes(q)) && String(num) !== q) return;
-    const nb = T("{0} versets", QURAN[i].length);
-    const li = document.createElement("li");
-    li.innerHTML = `<button class="item${i === idx ? " joue" : ""}"><span class="num">${num}</span>
-      <span class="noms">${enArabe() ? `<span class="tr titre-ar">${ar}</span><span class="fr">${nb}</span>` : `<span class="tr">${tr}</span><span class="fr">${fr}, ${nb}</span>`}</span>      ${enArabe() ? "" : `<span class="ar" lang="ar" dir="rtl">${ar}</span>`}</button>`;
-    li.firstChild.onclick = () => ouvrir(i);
-    ul.appendChild(li);
-  });
-  if (!ul.children.length) ul.innerHTML = `<li class="vide">${T("Aucune sourate trouvée")}</li>`;
-}
-
 /* ---------- Pages du mushaf de Médine : 15 lignes, une police par page (Quran.com) ----------
    Deux écritures : simple (mushaf.js) et avec les couleurs du tajwid (tajwid.js) */
 const pageDe = QURAN.map(() => []);   // pageDe[sourate][verset] = numéro de page, 1 à 604
@@ -99,7 +78,7 @@ async function detecterFormat() {
     document.fonts.delete(p);
     for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 90) return format = f;
   }
-  if (window.CSS?.supports?.("font-tech(color-SVG)")) return format = SVG;
+  if (window.CSS && CSS.supports && CSS.supports("font-tech(color-SVG)")) return format = SVG;
   format = null;
   toast(T("Ce navigateur ne sait pas afficher les couleurs du tajwid"), 4000);
 }
@@ -192,7 +171,8 @@ function ajusterPage(nl) {
 
 /* ---------- Texte ---------- */
 const vus = new Set();   // texte caché : versets déjà réapparus, "sourate:verset"
-const cleV = el => (el.dataset.s ?? idx) + ":" + el.dataset.i;
+const sourateDe = el => el.dataset.s === undefined ? idx : +el.dataset.s;
+const cleV = el => sourateDe(el) + ":" + el.dataset.i;
 function marquer() { for (const e of $("flux").querySelectorAll(".v")) e.classList.toggle("vu", vus.has(cleV(e))); }
 function allumer() {
   const ici = idx + ":" + v, actif = cale() || calage;
@@ -459,10 +439,11 @@ audio.onerror = () => {
   if (idx < 0) return;
   if (mode === "prof") {
     const s = seance, i = v, joue = !audio.paused;
-    illisibles.add(idx + 1);
+    if (emballage === ".ogg" && audio.error && audio.error.code !== 2) emballage = ".caf";   // 2 = coupure de réseau
+    else { illisibles.add(idx + 1); mode = "demo"; }
     ouvrir(idx, joue);
     if (s) demarrerSeance(s.a, s.b, { ...s, rp: s.rp === Infinity ? 0 : s.rp }, joue); else if (i > 0) allerVerset(i, joue);
-    toast(T("Enregistrement illisible ici : récitation d’{0}", nomDe(DEMO)));
+    if (mode === "demo") toast(T("Enregistrement illisible ici : récitation d’{0}", nomDe(DEMO)));
   } else message(T("La récitation a besoin d’Internet. Vérifiez la connexion puis relancez."));
 };
 audio.onplaying = () => { if (cale()) message(""); };
@@ -483,7 +464,7 @@ async function garderEcran() {
 }
 function libererEcran() {   // petit délai : entre deux versets, l’audio s’arrête un instant
   clearTimeout(libererEcran.t);
-  libererEcran.t = setTimeout(() => { if (!occupe()) veille?.release(); }, 4000);
+  libererEcran.t = setTimeout(() => { if (!occupe() && veille) veille.release(); }, 4000);
 }
 audio.addEventListener("playing", garderEcran);
 audio.addEventListener("pause", libererEcran);
@@ -517,10 +498,9 @@ function toast(m, duree = 2200) {
 }
 
 /* ---------- Commandes ---------- */
-$("search").oninput = liste;
-$("back").onclick = () => history.state?.np ? history.back() : fermer();
+$("back").onclick = () => history.state && history.state.np ? history.back() : fermer();
 $("play").onclick = () => {
-  if (attente?.timer) { clearTimeout(attente.timer); attente.timer = null; libererEcran(); etat(); }
+  if (attente && attente.timer) { clearTimeout(attente.timer); attente.timer = null; libererEcran(); etat(); }
   else if (attente) attente.suite();
   else if (audio.paused) lire(); else audio.pause();
 };
@@ -535,7 +515,7 @@ $("vBoucle").onclick = () => {
 $("texte").onclick = e => {
   const s = e.target.closest(".v");
   if (!s || calage || getSelection().toString()) return;
-  const i = +s.dataset.i, autre = +(s.dataset.s ?? idx);
+  const i = +s.dataset.i, autre = sourateDe(s);
   if (cache && i >= 0) { const k = cleV(s); if (!vus.delete(k)) vus.add(k); return marquer(); }
   if (autre !== idx) ouvrir(autre, false);   // une page du mushaf peut contenir plusieurs sourates
   allerVerset(i);
@@ -565,8 +545,9 @@ $("pgPrec").onclick = () => tournerPage(-1);
     const s = { ArrowLeft: 1, PageDown: 1, ArrowRight: -1, PageUp: -1 }[e.key];
     if (s) { e.preventDefault(); tournerPage(s); }
   });
-  new ResizeObserver(paginer).observe(t, { box: "border-box" });
-  document.fonts?.addEventListener("loadingdone", paginer);
+  if (window.ResizeObserver) new ResizeObserver(paginer).observe(t, { box: "border-box" });
+  else addEventListener("resize", paginer);   // anciens iPhone
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", paginer);
 }
 $("barre").onclick = e => {
   if (!audio.duration) return;

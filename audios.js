@@ -1,11 +1,6 @@
 // Enregistrements de Mohamed Al Haddad, publiés avec son accord.
 // Numéro de sourate -> fichier + début de chaque verset (en secondes).
 // Les sourates absentes utilisent la récitation en ligne définie dans app.js.
-const PROF = {
-  nom: "Mohamed Al Haddad",
-  nomArabe: "القارئ محمد الحداد",
-  accueil: "مرحبًا بكم في تلاوة القرآن الكريم بصوت القارئ محمد الحداد، برواية حفص عن عاصم وبتجويد متقن"
-};
 const AUDIOS_PROF = {
   1: { fichier: "001.ogg", debuts: [8.51, 15.29, 22.11, 27.35, 32.97, 41.35, 48.35], fin: 68.31 },
   78: { fichier: "078.ogg", debuts: [5.99, 12.89, 17.43, 21.71, 25.05, 29.79, 33.97, 37.53, 41.65, 46.05, 50, 54.87, 60.86, 67.21, 76.43, 81.91, 86.69, 92.47, 99.69, 106.75, 112.99, 119.61, 123.28, 128.83, 136.39, 141.79, 148.47, 154.61, 160.31, 166.01, 173.81, 179.05, 184.24, 187.97, 192.03, 199.79, 208.85, 223.41, 241.67, 254.11], fin: 282.29 },

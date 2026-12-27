@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://coran-al-karim.github.io/sitemap.xml

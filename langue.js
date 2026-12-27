@@ -30,6 +30,7 @@ const AR = {
   "Commencer par Al-Fatiha": "ابدأ بسورة الفاتحة",
   "{0} versets": "عدد الآيات: {0}",
   "Aucune sourate trouvée": "لم يتم العثور على أي سورة",
+  "Connexion trop faible. Touchez la sourate pour réessayer.": "الاتصال ضعيف. المس السورة للمحاولة مرة أخرى.",
   // Lecture
   "Retour à la liste": "العودة إلى القائمة",
   "Texte de la sourate": "نص السورة",
@@ -116,12 +117,15 @@ const AR = {
 let langue = "ar";
 const enArabe = () => langue === "ar";
 function T(phrase, ...valeurs) {
-  const s = enArabe() ? AR[phrase] ?? phrase : phrase;
+  const s = enArabe() ? AR[phrase] || phrase : phrase;
   return s.replace(/\{(\d)\}/g, (_, i) => valeurs[i]);
 }
 
 // Textes fixes de la page : on retient la phrase française d'origine de chacun
+// (la première page est écrite en arabe dans le HTML pour s'afficher aussitôt : sa phrase française est dans data-t)
 const fixes = [];
+for (const e of document.querySelectorAll("[data-t]")) fixes.push(() => { e.textContent = T(e.dataset.t); });
+fixes.push(() => { const e = document.getElementById("search"); e.placeholder = T(e.dataset.p); });
 {
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (w.nextNode()) {
@@ -134,7 +138,6 @@ const fixes = [];
   }
 }
 function traduirePage() {
-  document.documentElement.classList.remove("charge");
   document.documentElement.lang = langue;
   document.documentElement.dir = enArabe() ? "rtl" : "ltr";
   document.title = T("Révision du Coran");
@@ -148,6 +151,7 @@ function choisirLangue(l) {
   langue = l;
   traduirePage();
   accueilTextes(); reprise(); liste();
+  if (moteur !== "pret") return;
   nommerCacher();
   if (idx >= 0) { entete(); message(""); delete $("play").dataset.i; etat(); paginer(); }
 }
