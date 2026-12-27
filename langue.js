@@ -10,7 +10,6 @@ const AR = {
   "Toutes": "كل السور",
   "Juz ‘Amma": "جزء عمّ",
   "Mon suivi": "متابعتي",
-  "M’interroger sur mes sourates": "اختبرني في السور التي حفظتها",
   "Partager le site": "شارك الموقع",
   "Texte arabe et pages du mushaf de Médine : Quran.com, lecture de Hafs d’après ‘Asim.": "النص القرآني وصفحات مصحف المدينة من موقع Quran.com، برواية حفص عن عاصم.",
   "Page {0}": "الصفحة {0}",
@@ -90,16 +89,10 @@ const AR = {
   "{0}, {1}e fois": "{0}، المرة {1}",
   "{0}, {1} sur {2}": "{0}، {1} من {2}",
   "À vous de réciter…": "دورك في التلاوة…",
-  "Écoutez bien…": "استمع جيدًا…",
   "Répétition terminée": "انتهى التكرار",
   "Répétition arrêtée": "توقّف التكرار",
-  "À vous : récitez la suite, puis touchez lecture pour vérifier": "دورك: اقرأ ما بعدها، ثم المس زر التشغيل لتتحقّق",
   // Outils
   "Outils": "أدوات",
-  "Se tester": "اختبر نفسك",
-  "M’interroger": "اختبرني",
-  "M’enregistrer": "سجّل صوتي",
-  "M’interroger : un verset au hasard est récité, puis vous continuez de mémoire. M’enregistrer : votre voix reste sur cet appareil et s’efface quand vous fermez. Pour corriger la prononciation, demandez à votre professeur.": "اختبرني: تُتلى آية عشوائية ثم تكمل من حفظك. سجّل صوتي: يبقى صوتك على هذا الجهاز ويُحذف عند الإغلاق. لتصحيح النطق، اسأل معلّمك.",
   "Où j’en suis": "أين وصلت",
   "Suivi de la sourate": "متابعة السورة",
   "À apprendre": "للحفظ",
@@ -121,14 +114,6 @@ const AR = {
   "Grande": "كبير",
   "Très grande": "كبير جدًا",
   "Répéter toute la sourate": "تكرار السورة كاملة",
-  // Enregistrement
-  "Fermer l’enregistrement": "إغلاق التسجيل",
-  "Arrêter ({0})": "إيقاف ({0})",
-  "Recommencer": "إعادة التسجيل",
-  "Enregistrer ma voix": "ابدأ التسجيل",
-  "M’écouter": "استمع لصوتي",
-  "Ce navigateur ne permet pas de s’enregistrer": "هذا المتصفح لا يسمح بالتسجيل",
-  "Le micro n’est pas autorisé": "لم يُسمح باستخدام الميكروفون",
   // Partage
   "Le lien s’ouvre directement au bon endroit.": "يفتح الرابط في الموضع المطلوب مباشرة.",
   "Toute la sourate": "السورة كاملة",
@@ -183,7 +168,7 @@ function choisirLangue(l) {
   langue = l;
   try { localStorage.setItem("langue", l); } catch {}
   traduirePage();
-  accueilTextes(); reprise(); liste(); majRec();
+  accueilTextes(); reprise(); liste();
   nommerCacher();
   if (idx >= 0) { entete(); message(""); delete $("play").dataset.i; etat(); paginer(); }
 }

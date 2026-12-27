@@ -12,7 +12,7 @@ let v = 0;           // verset en cours (0 = premier) ; -1 = avant le verset 1 (
 let mode = "demo";
 let boucleS = false;
 let calage = null;   // débuts notés pendant le calage
-let seance = null;   // passage à répéter : { a, b, rv, rp, pause, test, nv, np }
+let seance = null;   // passage à répéter : { a, b, rv, rp, pause, nv, np }
 let attente = null;  // silence laissé à l'élève pour réciter : { suite, timer }
 let aPlacer = null;  // position à prendre dès que le fichier audio est prêt
 const enLecture = () => !audio.paused || !!attente?.timer;
@@ -58,7 +58,6 @@ function liste() {
   const ul = $("list");
   ul.innerHTML = "";
   const mien = filtre === "suivi", nbSu = apprises().length;
-  $("interrogeTout").hidden = !mien || !nbSu;
   $("bilan").hidden = !mien || !nbSu;
   $("bilan").textContent = T("Sourates apprises : {0} sur 114. Les plus anciennes révisions sont en premier.", nbSu);
   (mien ? ordreSuivi() : sourates.map((_, i) => i)).forEach(i => {
@@ -321,7 +320,6 @@ function entete() {
 function ouvrir(i, jouer = true) {
   const dejaOuvert = !$("np").hidden;
   arreterSeance(); audio.pause();
-  if (i !== idx) fermerRec();
   idx = i; calage = null; aPlacer = null;
   const p = prof();
   mode = p ? "prof" : "demo";
@@ -339,7 +337,7 @@ function ouvrir(i, jouer = true) {
 function fermer() {
   if ($("np").hidden) return;
   if (calage) quitterCalage();
-  arreterSeance(); fermerRec(); audio.pause(); agrandir(false);
+  arreterSeance(); audio.pause(); agrandir(false);
   $("np").hidden = true; document.body.style.overflow = ""; $("toast").classList.remove("show");
   reprise(); liste();
 }
@@ -354,7 +352,7 @@ function lire() {
 function allerVerset(i, jouer = true) {
   if (!cale()) return;
   i = Math.max(premier(), Math.min(i, versets().length - 1));
-  if (seance) { if (seance.test || i < seance.a || i > seance.b) seance = null; else seance.nv = 0; }
+  if (seance) { if (i < seance.a || i > seance.b) seance = null; else seance.nv = 0; }
   placer(i, jouer);
 }
 function placer(i, jouer = true) {
@@ -373,7 +371,7 @@ audio.addEventListener("loadedmetadata", () => {
 
 /* ---------- Apprendre un passage : versets a à b, chacun rv fois, le tout rp fois (0 = sans fin) ---------- */
 function demarrerSeance(a, b, r, jouer = true) {
-  seance = { a, b, rv: r.rv, rp: r.rp || Infinity, pause: r.pause, test: r.test, nv: 0, np: 0 };
+  seance = { a, b, rv: r.rv, rp: r.rp || Infinity, pause: r.pause, nv: 0, np: 0 };
   placer(a, jouer);
 }
 function arreterSeance() { annulerAttente(); seance = null; etat(); }
@@ -401,12 +399,8 @@ function finVerset() {
   audio.pause(); etat();
 }
 function finSeance() {
-  const test = seance.test;
   seance = null; audio.pause();
-  if (test) {
-    if (mode === "demo" && v < versets().length - 1) placer(v + 1, false);
-    toast(T("À vous : récitez la suite, puis touchez lecture pour vérifier"), 5000);
-  } else toast(T("Répétition terminée"), 3000);
+  toast(T("Répétition terminée"), 3000);
   etat();
 }
 function finSourate() {
@@ -459,7 +453,7 @@ audio.onplaying = () => { if (cale()) message(""); };
 
 /* ---------- Écran allumé pendant la lecture, comme pour une vidéo ---------- */
 let veille = null, demandeVeille = false;
-const occupe = () => enLecture() || enregistre();
+const occupe = enLecture;
 async function garderEcran() {
   if (!navigator.wakeLock || veille || demandeVeille || !occupe() || document.hidden) return;
   demandeVeille = true;
@@ -491,7 +485,7 @@ function etat() {
   $("pos").textContent = !cale() ? T("{0} versets", n) : v < 0 ? T(aBasmala(idx) ? "Basmala" : "Début") : T("Verset {0} / {1}", v + 1, n);
   $("tps").textContent = fmt(t) + " / " + fmt(d);
   $("vBoucleTxt").textContent = attente ? T("À vous de réciter…")
-    : !seance ? T("Répéter") : seance.test ? T("Écoutez bien…") : texteRepetition(seance);
+    : !seance ? T("Répéter") : texteRepetition(seance);
   $("vBoucleFin").hidden = !seance;
   $("vBoucle").setAttribute("aria-pressed", !!seance);
   for (const b of ["vBoucle", "vPrec", "vSuiv"]) $(b).disabled = !cale();

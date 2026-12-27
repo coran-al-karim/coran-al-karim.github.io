@@ -73,8 +73,6 @@ h1{font:600 clamp(2.5rem,6.6vw,4.4rem)/1.03 var(--titre);margin:.12em 0 .35em}
 @media (min-width:641px){.nom-recitateur .nom-ar{text-align:left}}
 .etat{display:inline-block;margin-top:4px;padding:1px 10px;border-radius:12px;background:var(--eclat);font-size:.9rem;font-weight:500}
 .bilan{max-width:1100px;margin:0 auto 12px}
-#interrogeTout{display:block;margin:0 auto 16px;max-width:1100px;width:100%}
-#interrogeTout[hidden]{display:none}
 .plein-or{min-height:52px;border:0;border-radius:26px;background:var(--or);color:var(--vert);font-weight:700;font-size:1.06rem;padding:8px 24px}
 .contour{min-height:48px;border:1.5px solid var(--vert3);border-radius:24px;background:none;font-weight:500;padding:6px 18px}
 .pied .contour{border-color:var(--or);margin-bottom:16px}
@@ -139,9 +137,6 @@ h1{font:600 clamp(2.5rem,6.6vw,4.4rem)/1.03 var(--titre);margin:.12em 0 .35em}
 .deux{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .boucle{line-height:1.15;padding:4px 14px}
 .outil{background:var(--vert2);border-color:var(--vert2)}
-.rec{display:flex;gap:8px}
-.rec button{flex:1 1 auto;min-height:46px;border:0;border-radius:23px;background:var(--vert2);padding:0 12px;font-weight:500}
-.rec [aria-pressed=true]{background:#b3372b;color:#fff}
 .boucle[aria-pressed=true]{background:var(--or);color:var(--vert)}
 button:disabled{opacity:.45;cursor:default}
 .barre{position:relative;height:26px;cursor:pointer;touch-action:none}

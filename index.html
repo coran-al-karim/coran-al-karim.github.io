@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icone-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Amiri+Quran&family=Amiri:wght@700&family=Reem+Kufi:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="design.css?v=12">
+<link rel="stylesheet" href="design.css?v=13">
 </head>
 <body>
 <div id="accueil">
@@ -42,7 +42,6 @@
       </div>
     </div>
     <p class="bilan" id="bilan" hidden></p>
-    <button class="plein-or" id="interrogeTout" hidden>M’interroger sur mes sourates</button>
     <ul id="list"></ul>
   </main>
 
@@ -70,9 +69,6 @@
 
   <footer class="np-bas" id="lecteur">
     <p class="msg" id="msg" role="status" hidden></p>
-    <div class="rec" id="rec" hidden>
-      <button id="recGo"></button><button id="recMoi"></button><button id="recFin" aria-label="Fermer l’enregistrement">Fermer</button>
-    </div>
     <div class="deux"><button class="boucle" id="vBoucle" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 12c-2-3-3.6-4.5-5.7-4.5a4.5 4.5 0 0 0 0 9c2.100 0 3.700-1.500 5.700-4.500s3.600-4.500 5.700-4.500a4.500 4.500 0 0 1 0 9C15.600 16.500 14 15 12 12z"/></svg><span><span id="vBoucleTxt"></span><span class="arreter" id="vBoucleFin" hidden>Arrêter</span></span></button><button class="boucle outil" id="outils">Outils</button></div>
     <div class="avance">
       <div class="barre" id="barre"><div class="plein" id="plein"></div><div class="point" id="point"></div></div>
@@ -128,14 +124,6 @@
 
 <dialog class="feuille" id="dlgOutils" aria-labelledby="dlgOutilsT">
   <div class="feuille-tete"><h2 id="dlgOutilsT">Outils</h2><button data-fermer>Fermer</button></div>
-  <section>
-    <h3>Se tester</h3>
-    <div class="ligne">
-      <button class="contour" id="tester">M’interroger</button>
-      <button class="contour" id="recOuvrir">M’enregistrer</button>
-    </div>
-    <p class="note">M’interroger : un verset au hasard est récité, puis vous continuez de mémoire. M’enregistrer : votre voix reste sur cet appareil et s’efface quand vous fermez. Pour corriger la prononciation, demandez à votre professeur.</p>
-  </section>
   <section>
     <h3>Où j’en suis</h3>
     <div class="segments" role="group" aria-label="Suivi de la sourate">
@@ -196,9 +184,9 @@
 <script src="audios.js?v=5"></script>
 <script src="mushaf.js?v=11"></script>
 <script src="tajwid.js?v=12"></script>
-<script src="langue.js?v=12"></script>
-<script src="app.js?v=12"></script>
-<script src="outils.js?v=12"></script>
+<script src="langue.js?v=13"></script>
+<script src="app.js?v=13"></script>
+<script src="outils.js?v=13"></script>
 <script src="accueil.js?v=7"></script>
 </body>
 </html>

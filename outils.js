@@ -1,4 +1,4 @@
-// Outils d'apprentissage : passage à répéter, texte caché, interrogation, enregistrement, partage, suivi.
+// Outils d'apprentissage : passage à répéter, texte caché, partage, suivi.
 // Tout ce qui est noté ici reste sur l'appareil de l'élève.
 const lirePref = (cle, defaut) => { try { return JSON.parse(localStorage.getItem(cle)) ?? defaut; } catch { return defaut; } };
 const garder = (cle, valeur) => { try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch {} };
@@ -80,7 +80,7 @@ for (const b of document.querySelectorAll("[data-zoom]")) b.onclick = () => {
   zoom = +b.dataset.zoom; garder("zoom", zoom); paginer(); majReglages();
 };
 
-/* ---------- Texte caché et interrogation ---------- */
+/* ---------- Texte caché ---------- */
 let cache = false;
 function cacherTexte(oui) {
   cache = oui;
@@ -100,62 +100,6 @@ $("cacher").onclick = () => {
 function montrerVerset(i) {
   if (cache) { vus.add(idx + ":" + i); marquer(); }
 }
-// Un verset au hasard est récité, puis l'élève continue de mémoire
-function interroger() {
-  cacherTexte(true);
-  const n = versets().length, i = Math.floor(Math.random() * Math.max(1, n - 1));
-  montrerVerset(i);
-  demarrerSeance(i, i, { rv: 1, rp: 1, pause: 0, test: true });
-}
-$("tester").onclick = () => { $("dlgOutils").close(); interroger(); };
-
-/* ---------- S'enregistrer et se réécouter (rien n'est envoyé) ---------- */
-let enregistreur = null, moiUrl = null, recDebut = 0, demandeMicro = 0;
-const moi = new Audio();
-const enregistre = () => enregistreur?.state === "recording";
-function majRec() {
-  const s = Math.floor((Date.now() - recDebut) / 1000);
-  $("recGo").textContent = enregistre() ? T("Arrêter ({0})", fmt(s)) : T(moiUrl ? "Recommencer" : "Enregistrer ma voix");
-  $("recGo").setAttribute("aria-pressed", enregistre());
-  $("recMoi").disabled = !moiUrl || enregistre();
-  $("recMoi").textContent = T(moi.paused ? "M’écouter" : "Pause");
-}
-$("recOuvrir").onclick = () => { $("dlgOutils").close(); $("rec").hidden = false; majRec(); };
-$("recGo").onclick = async () => {
-  if (enregistre()) return enregistreur.stop();
-  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return toast(T("Ce navigateur ne permet pas de s’enregistrer"), 3200);
-  arreterSeance(); audio.pause(); moi.pause();
-  const demande = ++demandeMicro;
-  let flux;
-  try { flux = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-  catch { return toast(T("Le micro n’est pas autorisé"), 3200); }
-  if (demande !== demandeMicro) return flux.getTracks().forEach(t => t.stop());
-  const morceaux = [], r = enregistreur = new MediaRecorder(flux);
-  r.ondataavailable = e => morceaux.push(e.data);
-  r.onstop = () => {
-    flux.getTracks().forEach(t => t.stop());
-    clearInterval(majRec.t); libererEcran();
-    if (enregistreur !== r) return;   // la barre a été fermée entre-temps
-    if (moiUrl) URL.revokeObjectURL(moiUrl);
-    moiUrl = URL.createObjectURL(new Blob(morceaux, { type: r.mimeType }));
-    moi.src = moiUrl; majRec();
-  };
-  r.start(); recDebut = Date.now(); garderEcran();
-  majRec.t = setInterval(majRec, 500); majRec();
-};
-$("recMoi").onclick = () => { if (moi.paused) { audio.pause(); moi.play().catch(() => {}); } else moi.pause(); };
-moi.onplay = moi.onpause = moi.onended = majRec;
-audio.addEventListener("play", () => { moi.pause(); if (enregistre()) enregistreur.stop(); });
-function fermerRec() {
-  demandeMicro++;
-  const r = enregistreur; enregistreur = null;
-  if (r?.state === "recording") r.stop();
-  moi.pause(); moi.removeAttribute("src");
-  if (moiUrl) URL.revokeObjectURL(moiUrl);
-  moiUrl = null; $("rec").hidden = true;
-}
-$("recFin").onclick = fermerRec;
-
 /* ---------- Partage : #101 (sourate), #101-2 (verset), #101-2-5 (passage) ---------- */
 const adresse = () => location.origin + location.pathname;
 function lienVers(i, a, b) {
@@ -180,8 +124,8 @@ $("partager").onclick = () => {
   const ici = Math.max(0, v);
   $("shVerset").textContent = T("Le verset {0}", ici + 1);
   $("shVerset").dataset.i = ici;
-  remplirVersets($("shDe"), seance && !seance.test ? seance.a : ici);
-  remplirVersets($("shA"), seance && !seance.test ? seance.b : Math.min(ici + 4, versets().length - 1));
+  remplirVersets($("shDe"), seance ? seance.a : ici);
+  remplirVersets($("shA"), seance ? seance.b : Math.min(ici + 4, versets().length - 1));
   $("dlgPartage").showModal();
 };
 $("shSourate").onclick = () => {
@@ -251,9 +195,3 @@ for (const b of document.querySelectorAll("[data-suivi]")) b.onclick = () => {
   garder("suivi", suivi); majSuivi(); liste();
 };
 $("revisee").onclick = () => { suivi[idx + 1].r = Date.now(); garder("suivi", suivi); majSuivi(); liste(); };
-$("interrogeTout").onclick = () => {
-  const l = apprises();
-  if (!l.length) return;
-  ouvrir(l[Math.floor(Math.random() * l.length)] - 1, false);
-  interroger();
-};
