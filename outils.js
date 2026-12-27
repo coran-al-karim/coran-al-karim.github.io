@@ -73,6 +73,12 @@ function majReglages() {
 for (const b of document.querySelectorAll("[data-vue]")) b.onclick = () => {
   vue = b.dataset.vue; garder("vue", vue); secours = false; majReglages(); afficherTexte(); surligner();
 };
+// Bulle sur la page : avec ou sans les couleurs du tajwid, sans changer de page
+$("bulle").onclick = () => {
+  vue = enTajwid() ? "mushaf" : "tajwid"; garder("vue", vue);
+  toast(T(vue === "tajwid" ? "Tajwid en couleur" : "Page simple"), 1400);
+  montrerPage(page, false);
+};
 for (const b of document.querySelectorAll("[data-vitesse]")) b.onclick = () => {
   vitesse = +b.dataset.vitesse; garder("vitesse", vitesse); appliquerVitesse(); majReglages();
 };

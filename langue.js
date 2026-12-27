@@ -16,6 +16,7 @@ const AR = {
   "Agrandir la page": "تكبير الصفحة",
   "Affichage": "العرض",
   "Tajwid en couleur": "ألوان التجويد",
+  "Couleurs du tajwid": "ألوان التجويد",
   "Page simple": "بدون ألوان",
   "Ghunna et ikhfa : nasillement": "الغنّة والإخفاء",
   "Qalqala : rebond de la lettre": "القلقلة",

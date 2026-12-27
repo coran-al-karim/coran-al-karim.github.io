@@ -169,6 +169,12 @@ button:disabled{opacity:.45;cursor:default}
 .ligne .v{display:block;height:100%;padding:0;margin:0}
 .ligne .fin{font:inherit;line-height:inherit;padding:0}
 .cartouche{display:grid;place-items:center;width:15.700em;height:86%;margin-block:auto;border:1.5px solid #b98d3e;border-radius:.5em;background:linear-gradient(90deg,#ecd9a8,#fbf3dc 30%,#fbf3dc 70%,#ecd9a8);font:700 .95em/1 var(--arabe);color:var(--vert)}
+/* Bulle tajwid : anneau de couleurs quand elles sont affichées, gris sinon */
+.bulle{position:absolute;z-index:2;top:-9px;right:-3px;width:42px;height:42px;padding:0;border:4px solid transparent;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 2px 8px rgba(5,25,21,.45);background:linear-gradient(#26302d,#26302d) padding-box,linear-gradient(#8b9591,#8b9591) border-box}
+.bulle[aria-pressed=true]{background:linear-gradient(#06211b,#06211b) padding-box,conic-gradient(#09b000,#2fadff,#3f48e6,#f40000,#ff7b00,#ce9e00,#09b000) border-box}
+.bulle span{font:700 1.25rem/1 var(--arabe);transform:translateY(-3px)}
+.bulle[aria-pressed=true] span{color:#7fd0ff}
+.np:not(.mushaf) .bulle,.plein-ecran .bulle{display:none}
 .arrive{animation:arrive .35s ease}
 @keyframes arrive{from{opacity:0;transform:translateX(-24px)}}
 .milieu{display:flex;align-items:center;gap:4px}

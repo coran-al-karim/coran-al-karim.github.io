@@ -166,14 +166,32 @@ function poserPage(n, anime) {
 }
 // La page entière tient dans le cadre ; si elle devenait trop petite pour être lue (téléphone couché), elle défile
 function ajusterPage(nl) {
-  const f = $("flux"), cadre = $("texte"), css = getComputedStyle(cadre);
-  const larg = cadre.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
-  const haut = cadre.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+  const f = $("flux"), cadre = $("texte"), bulle = $("bulle");
+  bulle.hidden = format === null; bulle.setAttribute("aria-pressed", enTajwid());
+  cadre.style.padding = "";
+  const css = getComputedStyle(cadre), bord = parseFloat(css.paddingRight), bordHaut = parseFloat(css.paddingTop);
+  let larg = cadre.clientWidth - parseFloat(css.paddingLeft) - bord;
+  let haut = cadre.clientHeight - bordHaut - parseFloat(css.paddingBottom);
   if (larg <= 0 || haut <= 0) return;
   f.style.fontSize = "20px";
   const em = Math.max(...[...f.querySelectorAll(".ligne>span")].map(e => e.getBoundingClientRect().width)) / 20 * 1.005;
-  let t = Math.min(larg / em, haut / (nl * 1.5)), h = Math.min(haut / nl, t * 1.95);
-  if (t < 13) { t = Math.min(larg / em, 24); h = t * 1.75; }
+  let t, h, defile;
+  const calculer = () => {
+    t = Math.min(larg / em, haut / (nl * 1.5)); h = Math.min(haut / nl, t * 1.95);
+    defile = t < 13;
+    if (defile) { t = Math.min(larg / em, 24); h = t * 1.75; }
+  };
+  calculer();
+  // La bulle ne doit jamais couvrir un mot : s'il n'y a pas la place, on décale un peu le texte
+  if (bulle.offsetWidth) {
+    const b = bulle.getBoundingClientRect(), z = cadre.getBoundingClientRect();
+    const cote = z.right - bord - b.left + 3, dessus = b.bottom - z.top - bordHaut + 1;
+    if ((larg - em * t) / 2 < cote && (defile || (haut - nl * h) / 2 < dessus)) {
+      if (defile) { larg -= cote; cadre.style.paddingRight = bord + cote + "px"; }
+      else { haut -= dessus; cadre.style.paddingTop = bordHaut + dessus + "px"; }
+      calculer();
+    }
+  }
   f.style.fontSize = t + "px";
   f.style.setProperty("--ligne", h + "px");
 }
@@ -200,7 +218,7 @@ function afficherTexte() {
   const t = $("flux");
   t.innerHTML = "";
   t.removeAttribute("style"); t.classList.remove("arrive"); $("texteLu").textContent = "";
-  $("np").classList.toggle("mushaf", enMushaf());
+  $("np").classList.toggle("mushaf", enMushaf()); $("texte").style.padding = "";
   $("texte").scrollTop = 0;
   if (enMushaf()) { aSuivre = true; page = 0; return paginer(); }
   dessin++;
@@ -550,7 +568,7 @@ $("pgPrec").onclick = () => tournerPage(-1);
     const s = { ArrowLeft: 1, PageDown: 1, ArrowRight: -1, PageUp: -1 }[e.key];
     if (s) { e.preventDefault(); tournerPage(s); }
   });
-  new ResizeObserver(paginer).observe(t);
+  new ResizeObserver(paginer).observe(t, { box: "border-box" });
   document.fonts?.addEventListener("loadingdone", paginer);
 }
 $("barre").onclick = e => {
