@@ -437,7 +437,7 @@ audio.onended = () => {
   else finSourate();
 };
 // Suivi fin (40 ms) : change de verset ou reboucle au bon moment sur un fichier de sourate entière
-setInterval(() => {
+function suivreSon() {
   if (idx < 0 || $("np").hidden || audio.paused || audio.seeking || aPlacer !== null) return;
   if (mode === "prof" && !calage && cale()) {
     const t = audio.currentTime;
@@ -451,7 +451,9 @@ setInterval(() => {
     }
   }
   etat();
-}, 40);
+}
+setInterval(suivreSon, 40);
+audio.addEventListener("timeupdate", suivreSon);   // écran éteint : le téléphone ralentit les minuteries, pas le son
 audio.onplay = audio.onpause = audio.onloadedmetadata = audio.onseeked = () => etat();
 audio.onerror = () => {
   if (idx < 0) return;

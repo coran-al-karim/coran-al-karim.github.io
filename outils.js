@@ -160,8 +160,8 @@ $("shPassage").onclick = () => {
 // Un lien reçu s'ouvre au bon endroit, en pause : les navigateurs exigent un appui pour lancer le son
 function ouvrirLien(l) {
   ouvrir(l.i, false);
-  if (l.b !== undefined) demarrerSeance(l.a, l.b, reglagesRepeter(), false);
-  else if (l.a !== undefined) allerVerset(l.a, false);
+  // Les versets envoyés tournent à l'infini, quels que soient les réglages de l'élève
+  if (l.a !== undefined) demarrerSeance(l.a, l.b ?? l.a, { rv: 1, rp: 0, pause: 0 }, false);
   message(l.b !== undefined ? T("Versets {0} à {1} à apprendre : touchez lecture.", l.a + 1, l.b + 1) : T("Touchez lecture pour écouter."));
 }
 // Le bouton « retour » du téléphone ferme la sourate au lieu de quitter le site
