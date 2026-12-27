@@ -6,9 +6,16 @@
 <meta name="description" content="Écouter les 114 sourates, suivre le texte arabe verset par verset et répéter un verset autant de fois que nécessaire.">
 <meta name="theme-color" content="#0b332c">
 <title>Révision du Coran</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Révision du Coran">
+<meta property="og:description" content="Écouter, apprendre et réviser le Coran verset par verset.">
+<meta property="og:image" content="https://coran-al-karim.github.io/icone-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Amiri+Quran&family=Amiri:wght@700&family=Reem+Kufi:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="design.css?v=3">
+<link rel="stylesheet" href="design.css?v=5">
 </head>
 <body>
 <div id="accueil">
@@ -29,12 +36,16 @@
       <div class="filtres" role="group" aria-label="Filtrer les sourates">
         <button data-f="tout" aria-pressed="true">Toutes</button>
         <button data-f="amma" aria-pressed="false">Juz ‘Amma</button>
+        <button data-f="suivi" aria-pressed="false">Mon suivi</button>
       </div>
     </div>
+    <p class="bilan" id="bilan" hidden></p>
+    <button class="plein-or" id="interrogeTout" hidden>M’interroger sur mes sourates</button>
     <ul id="list"></ul>
   </main>
 
   <footer class="pied">
+    <button class="contour" id="partagerSite">Partager le site</button>
     <p>Texte arabe : Quran.com, lecture de Hafs d’après ‘Asim. <span id="credit"></span></p>
   </footer>
 </div>
@@ -46,6 +57,7 @@
       <h2 id="titre" dir="rtl" lang="ar"></h2>
       <p id="sousTitre"></p>
       <p class="voix" id="voix"></p>
+      <p class="voix nom-ar" id="voixAr" lang="ar" dir="rtl" hidden></p>
     </div>
     <button class="petit" id="caler" hidden>Caler</button>
   </header>
@@ -57,7 +69,10 @@
 
   <footer class="np-bas" id="lecteur">
     <p class="msg" id="msg" role="status" hidden></p>
-    <button class="boucle" id="vBoucle" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 12c-2-3-3.6-4.5-5.7-4.5a4.5 4.5 0 0 0 0 9c2.100 0 3.700-1.500 5.700-4.500s3.600-4.500 5.700-4.500a4.500 4.500 0 0 1 0 9C15.600 16.500 14 15 12 12z"/></svg><span id="vBoucleTxt"></span></button>
+    <div class="rec" id="rec" hidden>
+      <button id="recGo"></button><button id="recMoi"></button><button id="recFin" aria-label="Fermer l’enregistrement">Fermer</button>
+    </div>
+    <div class="deux"><button class="boucle" id="vBoucle" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 12c-2-3-3.6-4.5-5.7-4.5a4.5 4.5 0 0 0 0 9c2.100 0 3.700-1.500 5.700-4.500s3.600-4.500 5.700-4.500a4.500 4.500 0 0 1 0 9C15.600 16.500 14 15 12 12z"/></svg><span id="vBoucleTxt"></span></button><button class="boucle outil" id="outils">Mémoriser</button></div>
     <div>
       <div class="barre" id="barre"><div class="plein" id="plein"></div><div class="point" id="point"></div></div>
       <div class="temps"><span id="pos"></span><span id="tps"></span></div>
@@ -69,7 +84,7 @@
     </div>
     <div class="second">
       <button id="sPrec">Sourate préc.</button>
-      <button id="sBoucle" aria-pressed="false">Répéter la sourate</button>
+      <button id="cacher" aria-pressed="false">Cacher le texte</button>
       <button id="partager">Partager</button>
       <button id="sSuiv">Sourate suiv.</button>
     </div>
@@ -85,13 +100,76 @@
   </footer>
 </section>
 
+<dialog class="feuille" id="dlgOutils" aria-labelledby="dlgOutilsT">
+  <div class="feuille-tete"><h2 id="dlgOutilsT">Mémoriser</h2><button data-fermer>Fermer</button></div>
+  <section>
+    <h3>Apprendre un passage</h3>
+    <div class="champs">
+      <label>Du verset <select id="pDe"></select></label>
+      <label>Au verset <select id="pA"></select></label>
+      <label>Chaque verset
+        <select id="pVerset"><option value="1">1 fois</option><option value="2">2 fois</option><option value="3">3 fois</option><option value="5">5 fois</option><option value="7">7 fois</option><option value="10">10 fois</option></select></label>
+      <label>Tout le passage
+        <select id="pPassage"><option value="1">1 fois</option><option value="3">3 fois</option><option value="5">5 fois</option><option value="10">10 fois</option><option value="0">Sans fin</option></select></label>
+      <label class="large">Silence après chaque verset, pour le réciter
+        <select id="pPause"><option value="0">Aucun</option><option value="1">Aussi long que le verset</option><option value="1.5">Un peu plus long</option><option value="2">Deux fois plus long</option></select></label>
+    </div>
+    <button class="plein-or" id="pGo">Commencer</button>
+  </section>
+  <section>
+    <h3>Se tester</h3>
+    <div class="ligne">
+      <button class="contour" id="tester">M’interroger</button>
+      <button class="contour" id="recOuvrir">M’enregistrer</button>
+    </div>
+    <p class="note">M’interroger : un verset au hasard est récité, puis vous continuez de mémoire. M’enregistrer : votre voix reste sur cet appareil et s’efface quand vous fermez. Pour corriger la prononciation, demandez à votre professeur.</p>
+  </section>
+  <section>
+    <h3>Où j’en suis</h3>
+    <div class="segments" role="group" aria-label="Suivi de la sourate">
+      <button data-suivi="">À apprendre</button><button data-suivi="cours">En cours</button><button data-suivi="su">Apprise</button>
+    </div>
+    <p class="note" id="suiviTxt"></p>
+    <button class="contour" id="revisee">Je viens de la réviser</button>
+  </section>
+  <section>
+    <h3>Réglages</h3>
+    <p class="etiquette">Vitesse</p>
+    <div class="segments" role="group" aria-label="Vitesse">
+      <button data-vitesse="0.75">Lente</button><button data-vitesse="1">Normale</button><button data-vitesse="1.25">Rapide</button>
+    </div>
+    <p class="etiquette">Taille du texte</p>
+    <div class="segments" role="group" aria-label="Taille du texte">
+      <button data-zoom="0.85">Petite</button><button data-zoom="1">Normale</button><button data-zoom="1.2">Grande</button><button data-zoom="1.45">Très grande</button>
+    </div>
+    <button class="contour bascule" id="sBoucle" aria-pressed="false">Répéter toute la sourate</button>
+  </section>
+</dialog>
+
+<dialog class="feuille" id="dlgPartage" aria-labelledby="dlgPartageT">
+  <div class="feuille-tete"><h2 id="dlgPartageT">Partager</h2><button data-fermer>Fermer</button></div>
+  <section>
+    <p class="note">Le lien s’ouvre directement au bon endroit.</p>
+    <div class="ligne"><button class="contour" id="shVerset"></button><button class="contour" id="shSourate">Toute la sourate</button></div>
+  </section>
+  <section>
+    <h3>Un passage à apprendre</h3>
+    <div class="champs">
+      <label>Du verset <select id="shDe"></select></label>
+      <label>Au verset <select id="shA"></select></label>
+    </div>
+    <button class="plein-or" id="shPassage">Partager ce passage</button>
+  </section>
+</dialog>
+
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="auto"></audio>
 
 <script src="sourates.js"></script>
 <script src="quran.js"></script>
-<script src="audios.js?v=3"></script>
-<script src="app.js?v=4"></script>
-<script src="accueil.js?v=3"></script>
+<script src="audios.js?v=5"></script>
+<script src="app.js?v=5"></script>
+<script src="outils.js?v=5"></script>
+<script src="accueil.js?v=5"></script>
 </body>
 </html>

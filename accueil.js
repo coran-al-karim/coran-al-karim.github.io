@@ -16,3 +16,10 @@ $("recitateur").hidden = !PROF.accueil;
 $("credit").textContent = `Récitation : ${PROF.nom} (Al-Fatiha et Juz ‘Amma), ${DEMO.nom} pour les autres sourates (EveryAyah.com).`;
 reprise();
 liste();
+{
+  const l = lireLien();
+  if (l) {   // lien reçu : l'accueil reste derrière, pour le bouton retour
+    history.replaceState(null, "", location.pathname + location.search);
+    ouvrirLien(l);
+  }
+}

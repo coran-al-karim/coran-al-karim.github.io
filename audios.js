@@ -3,6 +3,7 @@
 // Les sourates absentes utilisent la récitation en ligne définie dans app.js.
 const PROF = {
   nom: "Mohamed Al Haddad",
+  nomArabe: "القارئ محمد الحداد",
   accueil: "مرحبًا بكم في تلاوة القرآن الكريم بصوت القارئ محمد الحداد، برواية حفص عن عاصم وبتجويد متقن"
 };
 const AUDIOS_PROF = {

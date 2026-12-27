@@ -53,6 +53,41 @@ h1{font:600 clamp(2.5rem,6.6vw,4.4rem)/1.03 var(--titre);margin:.12em 0 .35em}
 .pied{color:#d6e4dc;padding:24px max(5vw,18px) calc(28px + env(safe-area-inset-bottom,0px));font-size:.95rem;text-align:center}
 .pied p{margin:0}
 
+.nom-ar{font-family:var(--arabe);font-weight:700;white-space:nowrap;unicode-bidi:isolate}
+.np-titres .nom-ar{font-size:1.02rem;color:var(--or);line-height:1.5}
+.prof .nom-ar{display:inline-block;font-size:1.02rem}
+.etat{display:inline-block;margin-top:4px;padding:1px 10px;border-radius:12px;background:var(--eclat);font-size:.9rem;font-weight:500}
+.bilan{max-width:1100px;margin:0 auto 12px}
+#interrogeTout{display:block;margin:0 auto 16px;max-width:1100px;width:100%}
+#interrogeTout[hidden]{display:none}
+.plein-or{min-height:52px;border:0;border-radius:26px;background:var(--or);color:var(--vert);font-weight:700;font-size:1.06rem;padding:8px 24px}
+.contour{min-height:48px;border:1.5px solid var(--vert3);border-radius:24px;background:none;font-weight:500;padding:6px 18px}
+.pied .contour{border-color:var(--or);margin-bottom:16px}
+
+/* Fenêtres Mémoriser et Partager */
+.feuille{width:min(560px,100%);max-width:none;max-height:88dvh;margin:auto auto 0;padding:0 20px calc(20px + env(safe-area-inset-bottom,0px));border:0;border-top:3px solid var(--or);border-radius:22px 22px 0 0;background:var(--page);color:var(--encre);overflow-y:auto;overscroll-behavior:contain}
+.feuille::backdrop{background:rgba(5,25,21,.6)}
+.feuille-tete{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;background:var(--page);padding:14px 0 8px}
+.feuille-tete h2{margin:0;font:600 1.6rem/1.2 var(--titre)}
+.feuille-tete button{min-height:44px;border:0;background:none;font-weight:700;color:var(--vert3);padding:0 8px}
+.feuille section{padding:12px 0 18px}
+.feuille section+section{border-top:1px solid var(--trait)}
+.feuille h3{margin:0 0 10px;font-size:1.15rem}
+.champs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.champs label{display:grid;gap:4px;font-size:.98rem}
+.champs .large{grid-column:1/-1}
+.champs select{min-height:48px;width:100%;border:1.5px solid var(--vert3);border-radius:12px;background:#fff;color:var(--encre);font:inherit;font-size:1.06rem;padding:0 10px}
+.feuille .plein-or{width:100%}
+.ligne{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{margin:10px 0;font-size:.95rem;color:var(--doux)}
+.etiquette{margin:12px 0 6px}
+.segments{display:flex;border:1.5px solid var(--vert3);border-radius:24px;overflow:hidden}
+.segments button{flex:1;min-height:46px;border:0;background:none;padding:2px 4px;line-height:1.15;font-size:.98rem}
+.segments button+button{border-left:1px solid var(--vert3)}
+.segments [aria-pressed=true],.bascule[aria-pressed=true]{background:var(--vert);color:var(--page);font-weight:700}
+.bascule{margin-top:16px;width:100%}
+@media (min-width:700px){.feuille{margin:auto;border:2px solid var(--or);border-radius:22px}}
+
 /* Lecteur */
 .np{position:fixed;inset:0;z-index:10;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--creme) url(fond.jpg) center/cover no-repeat}
 .np-head{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;background:var(--vert);color:var(--page);padding:calc(8px + env(safe-area-inset-top,0px)) 14px 10px;border-bottom:3px solid var(--or)}
@@ -73,10 +108,21 @@ h1{font:600 clamp(2.5rem,6.6vw,4.4rem)/1.03 var(--titre);margin:.12em 0 .35em}
 .v.on{background:var(--lu);z-index:0}
 .fin{font-family:var(--arabe);font-size:.7em;color:var(--or-fonce);white-space:nowrap;line-height:0;padding-inline:.2em}
 .v.on .fin,.basmala.on{color:var(--encre)}
+/* Texte caché : seuls les numéros restent, un appui montre le verset */
+.cache .v:not(.vu):not(.basmala){color:transparent;-webkit-user-select:none;user-select:none;background:linear-gradient(#ddcfb0,#ddcfb0) center 62%/100% 3px no-repeat}
+.cache .v:not(.vu) .fin{background:var(--page)}
+.cache .v.on:not(.vu) .fin{background:var(--lu)}
+.cache .v.on:not(.vu):not(.basmala){background-color:var(--lu)}
 .np-bas{background:var(--vert);color:var(--page);padding:14px 18px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
 .np-bas>*{width:100%;max-width:520px;margin-inline:auto}
 .msg,.aide{margin-block:0;font-size:1rem;text-align:center;color:var(--or)}
 .boucle{display:flex;justify-content:center;align-items:center;gap:10px;min-height:50px;border-radius:25px;border:2px solid var(--or);background:transparent;font-weight:700;font-size:1.06rem}
+.deux{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.boucle{line-height:1.15;padding:4px 14px}
+.outil{background:var(--vert2);border-color:var(--vert2)}
+.rec{display:flex;gap:8px}
+.rec button{flex:1 1 auto;min-height:46px;border:0;border-radius:23px;background:var(--vert2);padding:0 12px;font-weight:500}
+.rec [aria-pressed=true]{background:#b3372b;color:#fff}
 .boucle[aria-pressed=true]{background:var(--or);color:var(--vert)}
 button:disabled{opacity:.45;cursor:default}
 .barre{position:relative;height:26px;cursor:pointer;touch-action:none}
@@ -94,7 +140,7 @@ button:disabled{opacity:.45;cursor:default}
 .second [aria-pressed=true]{background:var(--or);color:var(--vert);font-weight:700}
 .np-bas button:not(:disabled):hover,.np-head button:hover{filter:brightness(1.12)}
 .grand{min-height:84px;border:0;border-radius:20px;background:var(--or);color:var(--vert);font-size:1.25rem;font-weight:700;touch-action:manipulation}
-.toast{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--page);color:var(--encre);border:2px solid var(--or);padding:10px 20px;border-radius:24px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast{width:max-content;max-width:92vw;text-align:center;position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--page);color:var(--encre);border:2px solid var(--or);padding:10px 20px;border-radius:24px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .toast.show{opacity:1}
 
 @media (max-width:640px){
@@ -105,7 +151,7 @@ button:disabled{opacity:.45;cursor:default}
   .arche{max-width:270px}
   .arche img{aspect-ratio:3/2.9}
   .filtres{flex:1 0 100%}
-  .filtres button{flex:1}
+  .filtres button{flex:1 1 auto;padding:0 12px}
   .page{margin:10px}
 }
 /* Ordinateur : commandes à gauche, page du Coran à droite */
