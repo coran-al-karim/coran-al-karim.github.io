@@ -146,20 +146,9 @@ async function envoyer(titre, texte, url) {
 }
 $("partager").onclick = () => {
   const ici = Math.max(0, v);
-  $("shVerset").textContent = T("Le verset {0}", ici + 1);
-  $("shVerset").dataset.i = ici;
   remplirVersets($("shDe"), seance ? Math.max(0, seance.a) : ici);
   remplirVersets($("shA"), seance ? seance.b : Math.min(ici + 4, versets().length - 1));
   $("dlgPartage").showModal();
-};
-$("shSourate").onclick = () => {
-  $("dlgPartage").close();
-  envoyer(titrePartage(), deuxLangues("Sourate {0} ({1}), à écouter et à réviser :"), lienVers(idx));
-};
-$("shVerset").onclick = () => {
-  const i = +$("shVerset").dataset.i;
-  $("dlgPartage").close();
-  envoyer(titrePartage(), `${versets()[i]} ﴿${chiffres(i + 1)}﴾\n${deuxLangues("Sourate {0} ({1}), verset {2} :", i + 1)}`, lienVers(idx, i));
 };
 $("shPassage").onclick = () => {
   const a = +$("shDe").value, b = +$("shA").value;

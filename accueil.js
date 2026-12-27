@@ -10,7 +10,7 @@ let filtre = "tout";
 const nomSourate = i => sourates[i][enArabe() ? 3 : 1];
 
 /* ---------- Le lecteur, chargé une seule fois ---------- */
-const MOTEUR = ["quran.js", "audios.js?v=30", "mushaf.js?v=11", "tajwid.js?v=12", "app.js?v=30", "outils.js?v=30"];
+const MOTEUR = ["quran.js", "audios.js?v=30", "mushaf.js?v=11", "tajwid.js?v=12", "app.js?v=30", "outils.js?v=31"];
 let moteur = "absent", demande = null;   // "absent", "charge", "pret" ou "echec"
 function chargerMoteur() {
   if (moteur !== "absent") return;
