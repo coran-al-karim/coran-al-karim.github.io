@@ -71,6 +71,26 @@ for (const b of document.querySelectorAll(".filtres button")) b.onclick = () => 
   liste();
 };
 
+/* ---------- Installer le site comme une application ---------- */
+// Android et ordinateur : la vraie fenêtre d'installation. iPhone et autres : on explique où toucher.
+let invite = null;
+const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const installee = navigator.standalone === true || !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+const mobile = iphone || /Android|Mobile/.test(navigator.userAgent);
+$("appli").hidden = installee || !mobile;   // sur ordinateur, seulement si le navigateur propose l'installation
+function aideInstaller(ouvrir) {
+  $("installerAide").hidden = !ouvrir;
+  $("installer").setAttribute("aria-expanded", ouvrir);
+  $("installerAide").textContent = T(iphone ? "Touchez le bouton Partager du navigateur (un carré avec une flèche vers le haut), puis « Sur l’écran d’accueil »."
+    : "Ouvrez le menu du navigateur (les trois points), puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».") + "\n" + T("Elle se met à jour toute seule et a besoin d’Internet.");
+}
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); invite = e; if (!installee) $("appli").hidden = false; });
+addEventListener("appinstalled", () => { invite = null; $("appli").hidden = true; annoncer(T("Application installée")); });
+$("installer").onclick = () => {
+  if (!invite) return aideInstaller($("installerAide").hidden);
+  invite.prompt(); invite = null;   // une invitation ne sert qu'une fois ; ensuite, l'explication
+};
+
 /* ---------- Textes et reprise de la dernière lecture ---------- */
 function reprise() {
   let r = null;
@@ -82,6 +102,7 @@ function reprise() {
 function accueilTextes() {
   $("nomRecitateur").textContent = T("Récitateur : {0}", PROF.nom);
   $("nomRecitateur").hidden = enArabe();   // déjà écrit en arabe juste au-dessus
+  if (!$("installerAide").hidden) aideInstaller(true);
   $("credit").textContent = enArabe() ? PROF.nomArabe : $("nomRecitateur").textContent;
 }
 accueilTextes();

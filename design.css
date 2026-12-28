@@ -66,6 +66,11 @@ h1{font:600 2.7rem/1.1 var(--titre);margin:6px 0 12px;color:#fff6e0}
 .liste{position:relative;background:var(--creme);border-top:3px solid var(--or);padding:22px 14px 48px;min-height:100vh}
 .liste>*{max-width:1100px;margin-left:auto;margin-right:auto}
 .recitateur{font-family:var(--arabe);font-size:1.12rem;line-height:1.9;text-align:center;color:var(--vert2);margin-top:0;margin-bottom:12px}
+/* Installer le site comme une application */
+.appli{text-align:center;margin-bottom:10px}
+.appli button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 20px;border:1.5px solid var(--vert3);border-radius:22px;background:var(--page);color:var(--vert);font-weight:700}
+.appli svg{width:20px;height:20px;margin:0 8px}
+.appli p{max-width:520px;margin:10px auto 0;padding:12px 16px;border:1px solid #e4d6b6;border-radius:16px;background:var(--page);white-space:pre-line}
 .cherche{position:-webkit-sticky;position:sticky;top:0;z-index:2;padding:8px 0;background:var(--creme)}
 .cherche svg{position:absolute;top:22px;left:18px;color:var(--vert3);pointer-events:none}
 [dir=rtl] .cherche svg{left:auto;right:18px}

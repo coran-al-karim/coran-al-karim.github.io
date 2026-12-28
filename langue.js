@@ -31,6 +31,11 @@ const AR = {
   "{0} versets": "عدد الآيات: {0}",
   "Aucune sourate trouvée": "لم يتم العثور على أي سورة",
   "Connexion trop faible. Touchez la sourate pour réessayer.": "الاتصال ضعيف. المس السورة للمحاولة مرة أخرى.",
+  "Installer l’application": "ثبّت التطبيق",
+  "Touchez le bouton Partager du navigateur (un carré avec une flèche vers le haut), puis « Sur l’écran d’accueil ».": "المس زر المشاركة في المتصفح (مربع فيه سهم إلى الأعلى)، ثم «إضافة إلى الشاشة الرئيسية».",
+  "Ouvrez le menu du navigateur (les trois points), puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».": "افتح قائمة المتصفح (النقاط الثلاث)، ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».",
+  "Elle se met à jour toute seule et a besoin d’Internet.": "يُحدَّث التطبيق تلقائيًا ويحتاج إلى الإنترنت.",
+  "Application installée": "تم تثبيت التطبيق",
   // Lecture
   "Retour à la liste": "العودة إلى القائمة",
   "Texte de la sourate": "نص السورة",

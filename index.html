@@ -16,7 +16,7 @@
 <link rel="canonical" href="https://coran-al-karim.github.io/">
 <link rel="preload" href="titres.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="texte-ar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="design.css?v=30">
+<link rel="stylesheet" href="design.css?v=31">
 </head>
 <body>
 <div id="accueil">
@@ -50,6 +50,10 @@
 
   <main class="liste">
     <p class="recitateur" id="recitateur" dir="rtl" lang="ar">مرحبًا بكم في تلاوة القرآن الكريم بصوت القارئ محمد الحداد، برواية حفص عن عاصم وبتجويد متقن</p>
+    <div class="appli" id="appli" hidden>
+      <button id="installer" aria-expanded="false" aria-controls="installerAide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10.500l5 5 5-5M4 20h16"/></svg><span data-t="Installer l’application">ثبّت التطبيق</span></button>
+      <p id="installerAide" hidden></p>
+    </div>
     <div class="cherche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><input id="search" type="search" placeholder="اسم السورة أو رقمها" data-p="Nom ou numéro de sourate" aria-label="Rechercher une sourate" autocomplete="off"></div>
     <div class="filtres" role="group" aria-label="Filtrer les sourates">
       <button data-f="tout" aria-pressed="true" data-t="Toutes">كل السور</button><button data-f="amma" aria-pressed="false" data-t="Juz ‘Amma">جزء عمّ</button>
@@ -182,8 +186,8 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="auto"></audio>
 
-<script src="langue.js?v=32"></script>
+<script src="langue.js?v=33"></script>
 <script src="sourates.js?v=30"></script>
-<script src="accueil.js?v=33"></script>
+<script src="accueil.js?v=34"></script>
 </body>
 </html>
