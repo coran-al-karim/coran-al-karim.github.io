@@ -47,6 +47,10 @@ const AR = {
   "Choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».": "اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».",
   "Confirmez.": "أكّد التثبيت.",
   // Juz
+  "Versets": "الآيات",
+  "Juz": "الأجزاء",
+  "Les 30 juz": "الأجزاء الثلاثون",
+  "Écouter": "استمع",
   "En cours": "قيد الحفظ",
   "En cours d’apprentissage": "قيد الحفظ",
   "Ajouté à « En cours d’apprentissage »": "أُضيف إلى «قيد الحفظ»",

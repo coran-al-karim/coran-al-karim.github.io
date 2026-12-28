@@ -84,6 +84,38 @@ h1{font:600 2.7rem/1.1 var(--titre);margin:6px 0 12px;color:#fff6e0}
 .carte .lignes{margin:0}
 .carte .contour,.contour.large{width:100%;color:var(--vert);font-weight:700}
 .carte .plein-or{width:100%;margin-bottom:10px}
+/* Résumé en haut, puis ce qu'il y a à faire, puis tout le Coran */
+.resume{margin-bottom:12px;padding:16px 16px 18px;border-radius:18px;border-bottom:3px solid var(--or);background:var(--vert);color:var(--page);text-align:center}
+.resume h2{margin:0 0 10px;font:600 1.5rem/1.3 var(--titre);color:var(--or)}
+[dir=rtl] .resume h2{font:700 1.7rem/1.5 var(--arabe)}
+.stats{display:flex}
+.stats div{flex:1}
+.stats div+div{border-inline-start:1px solid var(--vert3)}
+.stats b{display:block;font-size:2rem;line-height:1.2;font-variant-numeric:lining-nums}
+.stats span{font-size:.97rem;color:#d6e4dc}
+#progPlusTard{margin-top:16px}
+.avec-lecture{display:flex;align-items:center}
+.avec-lecture i{flex:none;width:42px;height:42px;border-radius:50%;background:var(--or);color:var(--vert);display:grid;place-items:center;margin-inline-end:10px}
+.avec-lecture svg{fill:currentColor;width:20px;height:20px}
+.obj .noms-obj{color:var(--encre);font-size:1rem}
+.trait{height:9px;border-radius:5px;background:#e6dabd;overflow:hidden;margin-bottom:12px}
+.trait u{display:block;width:0;height:100%;border-radius:5px;background:var(--vert3)}
+.lien{display:block;width:100%;min-height:44px;border:0;background:none;color:var(--vert3);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.carte .lien{margin-bottom:-8px}
+.grille{display:grid;grid-template-columns:repeat(6,1fr);grid-gap:7px;gap:7px;margin:10px 0 14px}
+.grille button{min-height:46px;padding:0;border:1.5px solid #d9c795;border-radius:12px;background:#f7eed9 linear-gradient(#a9dcb6,#a9dcb6) bottom/100% 0 no-repeat;color:var(--encre);font-weight:700;font-variant-numeric:lining-nums}
+.grille .complet{background:var(--vert);border-color:var(--vert);color:var(--or)}
+.carte .plein-or:last-child{margin-bottom:0}
+@media (min-width:900px){
+  .prog{max-width:1040px!important}
+  .vue-prog .prog{display:grid;grid-template-columns:1fr 1fr;grid-gap:14px;gap:14px;align-items:start}
+  .resume{grid-column:1/-1;margin-bottom:0}
+}
+.carte .titre-grille{margin:12px 0 0;font-size:1rem}
+@media (max-width:359px){
+  .carte .obj-ok{padding:0 9px;font-size:.9rem}
+  .avec-lecture i{width:36px;height:36px;margin-inline-end:8px}
+}
 /* Page Application */
 .appli img{display:block;margin:4px auto 10px;border-radius:20px}
 .appli .carte:first-child{text-align:center}

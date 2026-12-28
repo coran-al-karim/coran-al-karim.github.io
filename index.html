@@ -16,7 +16,7 @@
 <link rel="canonical" href="https://coran-al-karim.github.io/">
 <link rel="preload" href="titres.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="texte-ar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="design.css?v=35">
+<link rel="stylesheet" href="design.css?v=36">
 </head>
 <body>
 <div id="accueil">
@@ -51,24 +51,33 @@
   <main class="liste">
     <p class="recitateur" id="recitateur" dir="rtl" lang="ar">مرحبًا بكم في تلاوة القرآن الكريم بصوت القارئ محمد الحداد، برواية حفص عن عاصم وبتجويد متقن</p>
     <div class="prog">
-      <section class="carte" aria-labelledby="progT">
+      <section class="resume" aria-labelledby="progT">
         <h2 id="progT">Ma progression</h2>
+        <div class="stats" id="progStats"></div>
+      </section>
+      <div>
+        <section class="carte">
+          <h3>En cours d’apprentissage</h3>
+          <ul class="lignes" id="progCours"></ul>
+          <div id="progPlusTard" hidden>
+            <h3>Objectifs à atteindre</h3>
+            <ul class="lignes" id="progListe"></ul>
+          </div>
+        </section>
+        <section class="carte" id="progRevision" hidden>
+          <h3>Réviser</h3>
+          <p class="note" id="progReste"></p>
+          <div class="trait"><u id="progFait"></u></div>
+          <button class="plein-or" id="progTout">Tout réviser</button>
+          <button class="lien" id="progRev">Choisir quoi réviser</button>
+        </section>
+      </div>
+      <section class="carte">
+        <h3>Ce que je connais</h3>
         <div id="progJauges"></div>
+        <h3 class="titre-grille">Les 30 juz</h3>
+        <div class="grille" id="progGrille"></div>
         <button class="contour" id="progAjout">Ajouter ce que je connais</button>
-      </section>
-      <section class="carte">
-        <h3>En cours d’apprentissage</h3>
-        <ul class="lignes" id="progCours"></ul>
-      </section>
-      <section class="carte">
-        <h3>Objectifs à atteindre</h3>
-        <ul class="lignes" id="progListe"></ul>
-      </section>
-      <section class="carte">
-        <h3>Réviser</h3>
-        <p class="note" id="progReste"></p>
-        <button class="plein-or" id="progTout">Tout réviser</button>
-        <button class="contour" id="progRev">Choisir quoi réviser</button>
       </section>
     </div>
     <div class="appli">
@@ -286,9 +295,9 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="auto"></audio>
 
-<script src="langue.js?v=38"></script>
+<script src="langue.js?v=39"></script>
 <script src="sourates.js?v=30"></script>
-<script src="progression.js?v=5"></script>
+<script src="progression.js?v=6"></script>
 <script src="accueil.js?v=38"></script>
 </body>
 </html>

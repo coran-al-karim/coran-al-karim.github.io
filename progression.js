@@ -60,7 +60,13 @@ function garderProgression(p, dire) {
   if (dire || !ok) annoncer(T(ok ? dire : "Ce navigateur n’a pas pu enregistrer."));
   // On demande au navigateur de ne pas effacer ces notes (Firefox poserait une question à l'élève)
   if (ok && navigator.storage && navigator.storage.persist && !/Firefox/.test(navigator.userAgent)) navigator.storage.persist().catch(() => {});
-  afficherProgression(); liste();
+  rafraichir();
+}
+// On ne redessine que la page visible
+let listeAJour = true;
+function rafraichir() {
+  afficherProgression();
+  if (ongletVu === "sourates") liste(); else listeAJour = false;
 }
 // Lien du professeur ouvert : le passage est tout de suite en cours d'apprentissage
 function objectifRecu(i, a, b) {
@@ -98,24 +104,39 @@ const entiere = (i, a, b) => a === 0 && b === NB_VERSETS[i] - 1;
 const nomPassage = (i, a, b) => T(entiere(i, a, b) ? "Toute la sourate" : a === b ? "Verset {0}" : "Versets {0} à {1}", a + 1, b + 1);
 const FLECHE = '<svg class="fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 const jauge = (nom, n, sur, juz) => `<button class="jauge" data-juz="${juz}"><span><b>${nom}</b><em>${T("{0} sur {1} versets", n, sur)}</em></span><i><u style="width:${n ? Math.max(1.5, n / sur * 100) : 0}%"></u></i>${FLECHE}</button>`;
+const LIRE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 function ligneObjectif(p, o) {
   const [i, a, b] = o, k = p.obj.indexOf(o);
-  return `<li><button class="obj" data-go="${k}"><b>${nomSourate(i)}</b><span>${nomPassage(i, a, b)}</span></button>` +
+  return `<li><button class="obj avec-lecture" data-go="${k}"><i>${LIRE}</i><span class="noms-obj"><b>${nomSourate(i)}</b><span>${nomPassage(i, a, b)}</span></span></button>` +
     `<button class="obj-ok" data-ok="${k}">${T("Je le connais")}</button><button class="obj-non" data-non="${k}" aria-label="${T("Retirer cet objectif")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`;
 }
 function afficherProgression() {
-  const p = progression(), vide = m => `<li class="vide">${T(m)}</li>`;
-  let tout = 0, total = 0;
-  NB_VERSETS.forEach((n, i) => { tout += nbSus(p, i); total += n; });
-  $("progJauges").innerHTML = jauge(T("Juz ‘Amma"), ...compteJuz(p, 29), 29) + jauge(T("Tout le Coran"), tout, total, -1);
-  $("progCours").innerHTML = p.obj.filter(o => o[3]).map(o => ligneObjectif(p, o)).join("") || vide("Ouvrez le lien envoyé par votre professeur : le passage s’ajoute ici.");
-  $("progListe").innerHTML = p.obj.filter(o => !o[3]).map(o => ligneObjectif(p, o)).join("") || vide("Pour plus tard : dans « Tout le Coran », touchez le nom d’une sourate, puis « À apprendre ».");
-  const connus = aReviser(), reste = resteDuJour(connus).length;
-  $("progReste").textContent = !connus.length ? T("Ajoutez d’abord ce que vous connaissez.") : reste ? T("À réviser aujourd’hui : {0}", reste) : T("Tout est révisé aujourd’hui, bravo");
-  $("progTout").disabled = $("progRev").disabled = !connus.length;
+  const p = progression();
   $("pastille").textContent = numero(p.obj.length); $("pastille").hidden = !p.obj.length;
+  if (ongletVu !== "prog") return;   // le reste est dessiné quand la page s'ouvre
+  const cours = p.obj.filter(o => o[3]), plusTard = p.obj.filter(o => !o[3]);
+  $("progCours").innerHTML = cours.map(o => ligneObjectif(p, o)).join("") || `<li class="vide">${T("Ouvrez le lien envoyé par votre professeur : le passage s’ajoute ici.")}</li>`;
+  $("progListe").innerHTML = plusTard.map(o => ligneObjectif(p, o)).join("");
+  $("progPlusTard").hidden = !plusTard.length;
+
+  // Une seule lecture des versets appris sert au résumé, aux barres et à la grille des juz
+  const juz = JUZ.map((_, j) => compteJuz(p, j));
+  const total = juz.reduce((x, c) => x + c[1], 0), tout = juz.reduce((x, c) => x + c[0], 0);
+  const nbSourates = NB_VERSETS.filter((n, i) => nbSus(p, i) === n).length, nbJuz = juz.filter(c => c[0] === c[1]).length;
+  $("progStats").innerHTML = !tout ? `<div><span>${T("Ajoutez d’abord ce que vous connaissez.")}</span></div>` : [["Versets", tout], ["Sourates", nbSourates], ["Juz", nbJuz]].map(([nom, n]) => `<div><b>${numero(n)}</b><span>${T(nom)}</span></div>`).join("");
+  $("progJauges").innerHTML = jauge(T("Juz ‘Amma"), ...juz[29], 29) + jauge(T("Tout le Coran"), tout, total, -1);
+  $("progGrille").innerHTML = juz.map(([n, t], j) => {
+    const part = n ? Math.max(12, Math.floor(n / t * 100)) : 0;
+    return `<button data-juz="${j}"${n === t ? ' class="complet"' : ""} style="background-size:100% ${part}%" aria-label="${nomJuz(j)}, ${T("{0} sur {1} versets", n, t)}">${numero(j + 1)}</button>`;
+  }).join("");
+  $("progAjout").className = tout ? "contour" : "plein-or";
+
+  const connus = aReviser(), reste = resteDuJour(connus).length;
+  $("progRevision").hidden = !connus.length;
+  $("progReste").textContent = reste ? T("À réviser aujourd’hui : {0}", reste) : T("Tout est révisé aujourd’hui, bravo");
+  $("progFait").style.width = connus.length ? (connus.length - reste) / connus.length * 100 + "%" : 0;
 }
-parId("progJauges").onclick = e => { const b = e.target.closest("button"); if (b) ouvrirSu(+b.dataset.juz); };
+parId("progJauges").onclick = parId("progGrille").onclick = e => { const b = e.target.closest("button"); if (b) ouvrirSu(+b.dataset.juz); };
 parId("progCours").onclick = parId("progListe").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
   const p = progression(), d = b.dataset, o = p.obj[d.go || d.ok || d.non];
@@ -125,7 +146,7 @@ parId("progCours").onclick = parId("progListe").onclick = e => {
   p.obj = p.obj.filter(x => x !== o && !(d.ok && estSu(p, x)));
   garderProgression(p, d.ok ? "Bravo, objectif atteint" : "Objectif retiré");
 };
-addEventListener("storage", e => { if (e.key === "progression") { afficherProgression(); liste(); } });
+addEventListener("storage", e => { if (e.key === "progression") rafraichir(); });
 
 /* ---------- Noter un passage précis : appris, en cours, à apprendre ---------- */
 let note = { partie: false, etat: "su" };
@@ -284,6 +305,10 @@ function montrerOnglet(nom) {
   ongletVu = nom;
   parId("accueil").className = nom === "sourates" ? "" : "autre-page vue-" + nom;
   for (const b of boutons("data-onglet")) if (b.dataset.onglet === nom) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  if (typeof $ !== "undefined") {   // au tout premier chargement, l'accueil s'en occupe
+    if (nom === "prog") afficherProgression();
+    if (nom === "sourates" && !listeAJour) { listeAJour = true; liste(); }
+  }
   scrollTo(0, nom === "sourates" ? hauteurListe : 0);
 }
 const ongletNote = () => { const o = history.state && history.state.onglet; return o === "prog" || o === "appli" ? o : "sourates"; };
