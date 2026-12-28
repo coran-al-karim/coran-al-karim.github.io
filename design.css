@@ -214,6 +214,9 @@ h1{font:600 2.7rem/1.1 var(--titre);margin:6px 0 12px;color:#fff6e0}
 .contour{min-height:48px;border:1.5px solid var(--vert3);border-radius:24px;background:none;font-weight:500;padding:6px 18px}
 
 /* Fenêtres Mémoriser et Partager */
+.sh-nom{margin:0 0 14px;text-align:center;font-size:1.35rem;line-height:1.5;color:var(--vert)}
+[dir=rtl] .sh-nom{font-family:var(--arabe);font-size:1.6rem}
+#shPassage{margin-top:14px}
 .feuille{width:100%;max-width:560px;max-height:88vh;max-height:88dvh;margin:auto auto 0;padding:0 20px calc(20px + env(safe-area-inset-bottom,0px));border:0;border-top:3px solid var(--or);border-radius:22px 22px 0 0;background:var(--page);color:var(--encre);overflow-y:auto;overscroll-behavior:contain}
 .feuille::backdrop{background:rgba(5,25,21,.6)}
 .feuille-tete{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;background:var(--page);padding:14px 0 8px}

@@ -218,7 +218,10 @@ const AR = {
   // Partage
   "Le lien s’ouvre directement au bon endroit.": "يفتح الرابط في الموضع المطلوب مباشرة.",
   "Toute la sourate": "السورة كاملة",
-  "Un passage à apprendre": "مقطع للحفظ",
+  "Sourate {0} ({1})": "سورة {0} ({1})",
+  "Partager toute la sourate": "شارك السورة كاملة",
+  "Toute la sourate à apprendre : touchez lecture.": "للحفظ: السورة كاملة. المس زر التشغيل.",
+  "À apprendre : toute la sourate {0} ({1}) :": "للحفظ: سورة {0} ({1}) كاملة:",
   "Partager ce passage": "شارك هذا المقطع",
   "Sourate {0} ({1}), à écouter et à réviser :": "سورة {0} ({1})، للاستماع والمراجعة:",
   "Sourate {0} ({1}), verset {2} :": "سورة {0} ({1})، الآية {2}:",

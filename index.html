@@ -16,7 +16,7 @@
 <link rel="canonical" href="https://coran-al-karim.github.io/">
 <link rel="preload" href="titres.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="texte-ar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="design.css?v=45">
+<link rel="stylesheet" href="design.css?v=46">
 </head>
 <body>
 <div id="accueil">
@@ -301,8 +301,11 @@
 <dialog class="feuille" id="dlgPartage" aria-labelledby="dlgPartageT">
   <div class="feuille-tete"><h2 id="dlgPartageT">Partager</h2><button data-fermer>Fermer</button></div>
   <section>
-    <h3>Un passage à apprendre</h3>
-    <div class="champs">
+    <h3 class="sh-nom" id="shNom"></h3>
+    <div class="segments grands" role="group" aria-label="Partager">
+      <button data-envoi="tout">Toute la sourate</button><button data-envoi="partie">Une partie</button>
+    </div>
+    <div class="champs partie" id="shChamps">
       <label>Du verset <select id="shDe"></select></label>
       <label>Au verset <select id="shA"></select></label>
     </div>
@@ -313,9 +316,9 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="auto"></audio>
 
-<script src="langue.js?v=45"></script>
+<script src="langue.js?v=46"></script>
 <script src="sourates.js?v=30"></script>
 <script src="progression.js?v=15"></script>
-<script src="accueil.js?v=44"></script>
+<script src="accueil.js?v=45"></script>
 </body>
 </html>

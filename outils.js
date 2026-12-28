@@ -108,15 +108,17 @@ function montrerVerset(i) {
   if (cache) { vus.add(idx + ":" + i); marquer(); }
 }
 const lectureOuverte = () => !!(history.state && history.state.np);
-/* ---------- Partage : #101 (sourate), #101-2 (verset), #101-2-5 (passage) ---------- */
+/* ---------- Partage : #101 (ouvrir la sourate), #101-0 (toute la sourate à apprendre), #101-2 (verset), #101-2-5 (passage) ---------- */
 const adresse = () => location.origin + location.pathname;
 function lienVers(i, a, b) {
+  if (a !== undefined && entiere(i, a, b)) return adresse() + "#" + (i + 1) + "-0";
   return adresse() + "#" + (i + 1) + (a === undefined ? "" : "-" + (a + 1)) + (b === undefined || b === a ? "" : "-" + (b + 1));
 }
 function lireLien(hash = location.hash) {
   const m = /^#(\d{1,3})(?:-(\d{1,3}))?(?:-(\d{1,3}))?$/.exec(hash);
   if (!m || !QURAN[m[1] - 1]) return null;
   const n = QURAN[m[1] - 1].length, ok = x => x !== undefined && x >= 1 && x <= n;
+  if (m[2] === "0" && !m[3]) return { i: m[1] - 1, a: 0, b: n - 1 };
   const a = ok(m[2]) ? m[2] - 1 : undefined, b = a !== undefined && ok(m[3]) && m[3] - 1 > a ? m[3] - 1 : undefined;
   return { i: m[1] - 1, a, b };
 }
@@ -128,26 +130,36 @@ async function envoyer(titre, texte, url) {
   try { await navigator.clipboard.writeText(texte + "\n" + url); toast(T("Copié : collez-le dans votre message"), 3200); }
   catch { prompt(T("Copiez ce lien :"), url); }
 }
+let envoiTout = false;   // toute la sourate, ou une partie
+function majPartage() {
+  for (const b of boutons("data-envoi")) b.setAttribute("aria-pressed", (b.dataset.envoi === "tout") === envoiTout);
+  $("shChamps").hidden = envoiTout;
+  $("shPassage").textContent = T(envoiTout ? "Partager toute la sourate" : "Partager ce passage");
+}
+for (const b of boutons("data-envoi")) b.onclick = () => { envoiTout = b.dataset.envoi === "tout"; majPartage(); };
 $("partager").onclick = () => {
-  const ici = Math.max(0, v);
-  remplirVersets($("shDe"), seance ? Math.max(0, seance.a) : ici);
-  remplirVersets($("shA"), seance ? seance.b : Math.min(ici + 4, versets().length - 1));
-  $("dlgPartage").showModal();
+  const ici = Math.max(0, v), fin = versets().length - 1, s = seance && !entiere(idx, Math.max(0, seance.a), seance.b) ? seance : null;
+  $("shNom").textContent = T("Sourate {0} ({1})", nomSourate(idx), idx + 1);
+  remplirVersets($("shDe"), s ? Math.max(0, s.a) : ici);
+  remplirVersets($("shA"), s ? s.b : Math.min(ici + 4, fin));
+  envoiTout = !!seance && !s; majPartage();   // proposé d'office : ce que l'on est en train de répéter
+  $("dlgPartage").showModal(); $("dlgPartage").scrollTop = 0;
 };
 $("shPassage").onclick = () => {
-  const a = +$("shDe").value, b = +$("shA").value;
+  const a = envoiTout ? 0 : +$("shDe").value, b = envoiTout ? versets().length - 1 : +$("shA").value;
   $("dlgPartage").close();
-  envoyer(titrePartage(), deuxLangues(a === b ? "À apprendre : sourate {0} ({1}), verset {2} :" : "À apprendre : sourate {0} ({1}), versets {2} à {3} :", a + 1, b + 1), lienVers(idx, a, b));
+  envoyer(titrePartage(), deuxLangues(entiere(idx, a, b) ? "À apprendre : toute la sourate {0} ({1}) :" : a === b ? "À apprendre : sourate {0} ({1}), verset {2} :" : "À apprendre : sourate {0} ({1}), versets {2} à {3} :", a + 1, b + 1), lienVers(idx, a, b));
 };
 
 // Un lien reçu s'ouvre au bon endroit, en pause : les navigateurs exigent un appui pour lancer le son
 function ouvrirLien(l, jouer = false) {
   ouvrir(l.i, false);
   // Les versets envoyés tournent à l'infini, quels que soient les réglages de l'élève
-  if (l.a !== undefined) demarrerSeance(l.a, l.b === undefined ? l.a : l.b, { rv: 1, rp: 0, pause: 0 }, jouer);
+  const toute = l.b !== undefined && entiere(l.i, l.a, l.b);   // la sourate entière commence par la basmala
+  if (l.a !== undefined) demarrerSeance(toute ? premier() : l.a, l.b === undefined ? l.a : l.b, { rv: 1, rp: 0, pause: 0 }, jouer);
   if (jouer) return;   // objectif touché sur la première page
   if (l.a !== undefined) objectifRecu(l.i, l.a, l.b === undefined ? l.a : l.b);
-  message(l.b !== undefined ? T("Versets {0} à {1} à apprendre : touchez lecture.", l.a + 1, l.b + 1) : T("Touchez lecture pour écouter."));
+  message(toute ? T("Toute la sourate à apprendre : touchez lecture.") : l.b !== undefined ? T("Versets {0} à {1} à apprendre : touchez lecture.", l.a + 1, l.b + 1) : T("Touchez lecture pour écouter."));
 }
 // Le bouton « retour » du téléphone ferme la sourate au lieu de quitter le site
 function noterOuverture(dejaOuvert) {
