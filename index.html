@@ -16,7 +16,7 @@
 <link rel="canonical" href="https://coran-al-karim.github.io/">
 <link rel="preload" href="titres.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="texte-ar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="design.css?v=34">
+<link rel="stylesheet" href="design.css?v=35">
 </head>
 <body>
 <div id="accueil">
@@ -50,21 +50,53 @@
 
   <main class="liste">
     <p class="recitateur" id="recitateur" dir="rtl" lang="ar">مرحبًا بكم في تلاوة القرآن الكريم بصوت القارئ محمد الحداد، برواية حفص عن عاصم وبتجويد متقن</p>
-    <div class="appli" id="appli" hidden>
-      <button id="installer" aria-expanded="false" aria-controls="installerAide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10.500l5 5 5-5M4 20h16"/></svg><span data-t="Installer l’application">ثبّت التطبيق</span></button>
-      <p id="installerAide" hidden></p>
+    <div class="prog">
+      <section class="carte" aria-labelledby="progT">
+        <h2 id="progT">Ma progression</h2>
+        <div id="progJauges"></div>
+        <button class="contour" id="progAjout">Ajouter ce que je connais</button>
+      </section>
+      <section class="carte">
+        <h3>En cours</h3>
+        <ul class="lignes" id="progCours"></ul>
+      </section>
+      <section class="carte">
+        <h3>Objectifs à atteindre</h3>
+        <ul class="lignes" id="progListe"></ul>
+      </section>
+      <section class="carte">
+        <h3>Réviser</h3>
+        <p class="note" id="progReste"></p>
+        <button class="plein-or" id="progTout">Tout réviser</button>
+        <button class="contour" id="progRev">Choisir quoi réviser</button>
+      </section>
     </div>
-    <section class="prog" aria-labelledby="progT">
-      <h2 id="progT" data-t="Ma progression">تقدّمي في الحفظ</h2>
-      <div id="progJauges"></div>
-      <h3 data-t="Réviser">مراجعة</h3>
-      <p class="note" id="progReste"></p>
-      <button class="plein-or" id="progTout" data-t="Tout réviser">راجع كل ما تحفظه</button>
-      <button class="contour" id="progRev" data-t="Choisir quoi réviser">اختر ما تراجعه</button>
-      <h3 data-t="Objectifs à atteindre">أهداف الحفظ</h3>
-      <ul class="lignes" id="progListe"></ul>
-      <button class="contour" id="progAjout" data-t="Ajouter ce que je connais">أضف ما تحفظه</button>
-    </section>
+    <div class="appli">
+      <section class="carte">
+        <img src="icone-192.png" width="84" height="84" alt="" loading="lazy">
+        <h2>Installer l’application</h2>
+        <p>Une icône sur votre écran d’accueil ouvre le site en plein écran. C’est gratuit.</p>
+        <p class="deja" id="dejaInstallee" hidden>Vous utilisez déjà l’application.</p>
+        <button class="plein-or" id="installer" hidden>Installer</button>
+        <p class="note">Elle se met à jour toute seule et a besoin d’Internet.</p>
+      </section>
+      <section class="carte" id="pourIphone">
+        <h3>Sur iPhone et iPad</h3>
+        <ol>
+          <li>Touchez Partager : un carré avec une flèche vers le haut. S’il n’est pas visible, touchez d’abord les trois points.</li>
+          <li>Choisissez « Sur l’écran d’accueil ».</li>
+          <li>Touchez « Ajouter ».</li>
+        </ol>
+      </section>
+      <section class="carte" id="pourAndroid">
+        <h3>Sur Android</h3>
+        <ol>
+          <li>Ouvrez le menu du navigateur : les trois points.</li>
+          <li>Choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».</li>
+          <li>Confirmez.</li>
+        </ol>
+      </section>
+    </div>
     <div class="cherche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><input id="search" type="search" placeholder="اسم السورة أو رقمها" data-p="Nom ou numéro de sourate" aria-label="Rechercher une sourate" autocomplete="off"></div>
     <div class="filtres" role="group" aria-label="Filtrer les sourates">
       <button data-f="tout" aria-pressed="true" data-t="Toutes">كل السور</button><button data-f="amma" aria-pressed="false" data-t="Juz ‘Amma">جزء عمّ</button>
@@ -79,6 +111,7 @@
   <nav class="onglets" id="onglets">
     <button data-onglet="sourates" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg><span data-t="Sourates">السور</span></button>
     <button data-onglet="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg><span data-t="Ma progression">تقدّمي في الحفظ</span><b class="pastille" id="pastille" hidden></b></button>
+    <button data-onglet="appli"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10.500l5 5 5-5M4 20h16"/></svg><span data-t="Application">التطبيق</span></button>
   </nav>
 </div>
 
@@ -192,15 +225,13 @@
 <dialog class="feuille" id="dlgSu" aria-labelledby="dlgSuT">
   <div class="feuille-tete"><h2 id="dlgSuT">Ce que je connais</h2><button data-fermer>Fermer</button></div>
   <section>
-    <p class="note">Touchez + à côté des sourates que vous connaissez. Touchez le nom pour choisir seulement quelques versets.</p>
-    <div class="segments" role="group" aria-label="Filtrer les sourates">
-      <button data-liste="tout">Toutes</button><button data-liste="amma">Juz ‘Amma</button>
-    </div>
     <input class="champ" id="suCherche" type="search" placeholder="Nom ou numéro de sourate" aria-label="Rechercher une sourate" autocomplete="off">
+    <div class="su-titre" id="suTitre"><button id="suRetour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Tous les juz</span></button><h3 id="suNom"></h3></div>
+    <p class="note" id="suAide">Touchez + à côté des sourates que vous connaissez. Touchez le nom pour choisir seulement quelques versets.</p>
     <ul class="lignes" id="suListe"></ul>
+    <button class="contour large" id="suJuzTout"></button>
   </section>
 </dialog>
-
 <dialog class="feuille" id="dlgRev" aria-labelledby="dlgRevT">
   <div class="feuille-tete"><h2 id="dlgRevT">Réviser</h2><button data-fermer>Fermer</button></div>
   <section>
@@ -216,7 +247,7 @@
     <p class="note" id="bilanRang"></p>
     <button class="plein-or" id="bilanOui">Je le connais bien</button>
     <button class="contour large" id="bilanNon">À retravailler</button>
-    <p class="note">« À retravailler » remet le passage dans vos objectifs.</p>
+    <p class="note">« À retravailler » remet le passage dans « En cours ».</p>
   </section>
 </dialog>
 
@@ -233,7 +264,7 @@
       <label>Au verset <select id="progA"></select></label>
     </div>
     <div class="segments grands etats" role="group" aria-label="Ma progression">
-      <button data-etat="su">Je le connais</button><button data-etat="obj">À apprendre</button><button data-etat="non">Retirer</button>
+      <button data-etat="su">Je le connais</button><button data-etat="cours">En cours</button><button data-etat="obj">À apprendre</button><button data-etat="non">Retirer</button>
     </div>
     <button class="plein-or" id="progGo">Enregistrer</button>
     <p class="note">Votre progression reste sur cet appareil.</p>
@@ -255,9 +286,9 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="auto"></audio>
 
-<script src="langue.js?v=36"></script>
+<script src="langue.js?v=37"></script>
 <script src="sourates.js?v=30"></script>
-<script src="progression.js?v=3"></script>
-<script src="accueil.js?v=37"></script>
+<script src="progression.js?v=4"></script>
+<script src="accueil.js?v=38"></script>
 </body>
 </html>

@@ -447,7 +447,10 @@ audio.onerror = () => {
     if (mode === "demo") toast(T("Enregistrement illisible ici : récitation d’{0}", nomDe(DEMO)));
   } else message(T("La récitation a besoin d’Internet. Vérifiez la connexion puis relancez."));
 };
-audio.onplaying = () => { if (cale()) message(""); };
+audio.onplaying = () => {
+  if (cale()) message("");
+  if (seance && !seance.rev) commencerObjectif(idx, Math.max(0, seance.a), seance.b);
+};
 
 /* ---------- Écran allumé pendant la lecture, comme pour une vidéo ---------- */
 let veille = null, demandeVeille = false;
