@@ -113,9 +113,8 @@ function afficherProgression() {
   $("progAjout").className = tout ? "contour" : "plein-or";
 
   const connus = aReviser(), reste = resteDuJour(connus).length;
-  $("progRevision").hidden = !connus.length;
-  $("progAFaire").hidden = !connus.length && !p.obj.length;
-  $("progReste").textContent = reste ? T("À réviser aujourd’hui : {0}", reste) : T("Tout est révisé aujourd’hui, bravo");
+  $("progTout").disabled = $("progRev").disabled = !connus.length;
+  $("progReste").textContent = !connus.length ? T("Ajoutez d’abord ce que vous connaissez.") : reste ? T("À réviser aujourd’hui : {0}", reste) : T("Tout est révisé aujourd’hui, bravo");
   $("progFait").style.width = connus.length ? (connus.length - reste) / connus.length * 100 + "%" : 0;
 }
 parId("progJauges").onclick = e => { if (e.target.closest("button")) ouvrirSu(); };
@@ -216,7 +215,7 @@ function aReviser() {
   return l.sort((x, y) => (x[3] || 0) - (y[3] || 0) || y[0] - x[0] || x[1] - y[1]);
 }
 const resteDuJour = l => l.filter(x => x[3] !== jour());
-let file = null, rang = 0;   // « Tout réviser » : les passages à enchaîner
+let file = null, rang = 0;   // « Réviser tout ce que je connais » : les passages à enchaîner
 const titreRevision = nom => file ? T("Révision {0} sur {1} : {2}", rang + 1, file.length, nom) : T("Révision : {0}", nom);
 function toutReviser() {
   const l = aReviser(), r = resteDuJour(l);
@@ -228,6 +227,7 @@ function ouvrirReviser() {
   file = null;
   $("revListe").innerHTML = aReviser().map(([i, a, b, j]) => `<li><button class="obj" data-rev="${i},${a},${b}"><b>${nomSourate(i)}</b><span>${nomPassage(i, a, b)}</span></button><span class="quand">${dernierJour(j)}</span></li>`).join("") ||
     `<li class="vide">${T("Ajoutez d’abord ce que vous connaissez.")}</li>`;
+  $("revTout").hidden = !aReviser().length;
   $("dlgRev").showModal(); $("dlgRev").scrollTop = 0;
 }
 // Texte caché, en pause : l'élève récite, puis touche lecture ; chaque verset apparaît une fois lu
@@ -255,6 +255,7 @@ function noterBilan(bien) {
 }
 parId("progRev").onclick = ouvrirReviser;
 parId("progTout").onclick = toutReviser;
+parId("revTout").onclick = () => { $("dlgRev").close(); toutReviser(); };
 parId("revListe").onclick = e => {
   const b = e.target.closest("[data-rev]"); if (!b) return;
   const [i, a, z] = b.dataset.rev.split(",").map(Number);

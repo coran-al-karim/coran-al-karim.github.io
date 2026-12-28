@@ -127,7 +127,7 @@ const AR = {
   "Répétition arrêtée": "توقّف التكرار",
   // Progression
   "Sourates": "السور",
-  "Tout réviser": "راجع كل ما تحفظه",
+  "Réviser tout ce que je connais": "راجع كل ما تحفظه",
   "Choisir quoi réviser": "اختر ما تراجعه",
   "À réviser aujourd’hui : {0}": "المتبقي للمراجعة اليوم: {0}",
   "Tout est révisé aujourd’hui, bravo": "راجعت اليوم كل ما تحفظه، أحسنت",

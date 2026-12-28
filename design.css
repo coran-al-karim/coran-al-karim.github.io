@@ -107,7 +107,6 @@ h1{font:600 2.7rem/1.1 var(--titre);margin:6px 0 12px;color:#fff6e0}
   .prog{max-width:1040px!important}
   .vue-prog .prog{display:grid;grid-template-columns:1fr 1fr;grid-gap:14px;gap:14px;align-items:start}
   .resume{grid-column:1/-1;margin-bottom:0}
-  .prog>[hidden]+.carte{grid-column:1/-1}
 }
 @media (max-width:359px){
   .carte .obj-ok{padding:0 9px;font-size:.9rem}
@@ -133,6 +132,7 @@ h1{font:600 2.7rem/1.1 var(--titre);margin:6px 0 12px;color:#fff6e0}
 .carte .jauge{margin-bottom:4px}
 .lignes li .jauge{flex:1}
 .lignes li>.plus-su{margin-inline-end:6px}
+#revTout{margin-bottom:14px}
 .obj .etat{color:var(--vert3);font-weight:700}
 .lignes{list-style:none;margin:0 0 14px;padding:0}
 .lignes li{display:flex;align-items:center;border-top:1px solid var(--trait)}
