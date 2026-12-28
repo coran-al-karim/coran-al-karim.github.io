@@ -5,7 +5,7 @@ const garder = (cle, valeur) => { try { localStorage.setItem(cle, JSON.stringify
 // Message partagé : toujours en arabe puis en français, quelle que soit la langue du site
 function deuxLangues(phrase, ...versetsCites) {
   const mettre = (s, nom) => s.replace(/\{(\d)\}/g, (_, k) => [nom, idx + 1, ...versetsCites][k]);
-  return mettre(AR[phrase], sourates[idx][3]) + "\n" + mettre(phrase, sourates[idx][1]);
+  return chiffres(mettre(AR[phrase], sourates[idx][3])) + "\n" + mettre(phrase, sourates[idx][1]);
 }
 const titrePartage = () => sourates[idx][3] + " - " + sourates[idx][1];
 
@@ -23,7 +23,7 @@ for (const d of document.querySelectorAll("dialog")) d.addEventListener("click",
   if (e.target === d || e.target.closest("[data-fermer]")) d.close();
 });
 function remplirVersets(select, choisi) {
-  select.innerHTML = versets().map((_, i) => `<option value="${i}">${i + 1}</option>`).join("");
+  select.innerHTML = versets().map((_, i) => `<option value="${i}">${enArabe() ? chiffres(i + 1) : i + 1}</option>`).join("");
   select.value = choisi;
 }
 // Le dernier verset ne peut pas être avant le premier

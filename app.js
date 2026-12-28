@@ -22,7 +22,6 @@ const ICONE = {
 };
 const pad = (n, l) => String(n).padStart(l, "0");
 const fmt = s => isFinite(s) ? pad(Math.floor(s / 60), 2) + ":" + pad(Math.floor(s % 60), 2) : "00:00";
-const chiffres = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
 const versets = () => QURAN[idx];
 const aBasmala = i => i !== 0 && i !== 8;      // ni Al-Fatiha (c'est son verset 1) ni At-Tawba
 const premier = () => aBasmala(idx) ? -1 : 0;
