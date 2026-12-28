@@ -129,6 +129,7 @@ function afficherProgression() {
   const connus = aReviser(), reste = resteDuJour(connus).length;
   $("progTout").disabled = $("progRev").disabled = !connus.length;
   $("progReste").textContent = !connus.length ? T("Ajoutez d’abord ce que vous connaissez.") : reste ? T("À réviser aujourd’hui : {0}", reste) : T("Tout est révisé aujourd’hui, bravo");
+  afficherPlan(connus.length);
   $("progFait").style.width = connus.length ? (connus.length - reste) / connus.length * 100 + "%" : 0;
 }
 parId("progJauges").onclick = e => { if (e.target.closest("button")) ouvrirSu(); };
@@ -141,7 +142,7 @@ parId("progCours").onclick = parId("progListe").onclick = e => {
   p.obj = p.obj.filter(x => x !== o && !(d.ok && estSu(p, x)));
   garderProgression(p, d.ok ? "Bravo, objectif atteint" : "Objectif retiré");
 };
-addEventListener("storage", e => { if (e.key === "progression") rafraichir(); });
+addEventListener("storage", e => { if (e.key === "progression" || e.key === "plan") rafraichir(); });
 
 /* ---------- Noter un passage précis : appris, en cours, à apprendre ---------- */
 let note = { partie: false, etat: "su" };
@@ -230,16 +231,16 @@ function aReviser() {
 }
 const resteDuJour = l => l.filter(x => x[3] !== jour());
 let file = null, rang = 0;   // « Réviser tout ce que je connais » : les passages à enchaîner
-const titreRevision = nom => file ? T("Révision {0} sur {1} : {2}", rang + 1, file.length, nom) : T("Révision : {0}", nom);
+const titreRevision = nom => file && file.length > 1 ? T("Révision {0} sur {1} : {2}", rang + 1, file.length, nom) : T("Révision : {0}", nom);
 function toutReviser() {
   const l = aReviser(), r = resteDuJour(l);
   if (!l.length) return;
-  file = r.length ? r : l; rang = 0;   // déjà tout révisé aujourd'hui : on recommence
+  partEnCours = null; file = r.length ? r : l; rang = 0;   // déjà tout révisé aujourd'hui : on recommence
   aller(file[0][0], file[0][1], file[0][2], true);
 }
 let choisis = [];   // passages cochés dans la fenêtre « Réviser »
 function ouvrirReviser() {
-  file = null; choisis = [];
+  partEnCours = file = null; choisis = [];
   const l = aReviser();
   $("revListe").innerHTML = l.map(([i, a, b, j]) => `<li><button class="obj choix-rev" data-rev="${i},${a},${b}" aria-pressed="false"><span class="noms-obj"><b>${nomSourate(i)}</b><span>${nomPassage(i, a, b)}</span></span><span class="quand">${dernierJour(j)}</span><i>${COCHE}</i></button></li>`).join("") ||
     `<li class="vide">${T("Ajoutez d’abord ce que vous connaissez.")}</li>`;
@@ -267,11 +268,13 @@ function bilanRevision(i, a, b) {
 }
 function noterBilan(bien) {
   const p = progression(), [i, a, b] = bilan;
-  if (bien) p.rev[i + "-" + a] = jour();
+  // Une part du programme peut ne couvrir qu'un morceau : seul un passage revu en entier est daté
+  if (bien) { for (const [x, y] of p.su[i] || []) if (a <= x && b >= y) p.rev[i + "-" + x] = jour(); }
   else { noterSavoir(p, i, a, b, false); ajouterObjectif(p, i, a, b, 1); }
   $("dlgBilan").close();
   garderProgression(p, bien ? "Révision notée" : "Remis dans « En cours »");
   if (file && ++rang < file.length) return lancerRevision(file[rang][0], file[rang][1], file[rang][2]);
+  if (partEnCours !== null) { noterPart(partEnCours, true); partEnCours = file = null; return $("back").click(); }
   ouvrirReviser();
 }
 parId("progRev").onclick = ouvrirReviser;
@@ -291,6 +294,112 @@ parId("revGo").onclick = () => {
 };
 parId("bilanOui").onclick = () => noterBilan(true);
 parId("bilanNon").onclick = () => noterBilan(false);
+
+/* ---------- Programme : tout ce qui est connu, partagé sur plusieurs jours, un peu après chaque prière ----------
+   plan = { d: premier jour, n: nombre de jours, pr: prières choisies, parts: [[[sourate, premier, dernier], …], …], ok: { part: 1 } } */
+const PRIERES = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"], DUREES = [7, 10, 15, 20, 30, 40, 60, 90];
+let partEnCours = null;   // la part du programme que l'élève est en train de réviser
+function lirePlan() {
+  const x = lirePref("plan", null);
+  return x && Array.isArray(x.parts) && Array.isArray(x.pr) && x.pr.length && x.parts.length === x.n * x.pr.length ? { ...x, ok: x.ok || {} } : null;
+}
+// Des parts de longueur proche, mesurées sur le texte et non sur le nombre de versets. Une petite sourate n'est pas coupée.
+function partager(p, nb) {
+  const poids = (i, a, b) => { let x = 0; for (let v = a; v <= b; v++) x += QURAN[i][v].length; return x; };
+  const passages = Object.keys(p.su).map(Number).sort((x, y) => x - y).flatMap(i => p.su[i].map(([a, b]) => [i, a, b]));
+  const total = passages.reduce((x, y) => x + poids(...y), 0);
+  const tours = Math.max(1, Math.ceil(nb * Math.min(300, total) / total));   // peu de sourates connues : on les revoit plusieurs fois
+  const cible = total * tours / nb, morceaux = [];
+  for (const [i, a, b] of passages) {
+    const w = poids(i, a, b), n = w <= cible * 0.6 ? 1 : Math.ceil(w / Math.max(cible / 4, 150));
+    let debut = a, x = 0, k = 1;
+    for (let v = a; v <= b; v++) {
+      const l = QURAN[i][v].length; x += l;
+      if (v === b || x + (QURAN[i][v + 1].length / 2) > k * w / n) { morceaux.push([i, debut, v, 0]); debut = v + 1; while (k * w / n <= x) k++; }
+    }
+  }
+  for (const m of morceaux) m[3] = poids(m[0], m[1], m[2]);
+  const parts = [], taille = morceaux.length * tours; let c = 0, somme = 0;
+  for (let k = 0; k < nb; k++) {
+    const part = [];
+    do {
+      const [i, a, b, w] = morceaux[c % morceaux.length], d = part[part.length - 1];
+      somme += w; c++;
+      if (d && d[0] === i && d[2] === a - 1) d[2] = b;
+      else if (!part.some(x => x[0] === i && x[1] <= a && x[2] >= b)) part.push([i, a, b]);
+    } while (c < taille && (k === nb - 1 || (taille - c > nb - 1 - k && somme + morceaux[c % morceaux.length][3] / 2 < (k + 1) * cible)));
+    parts.push(part);
+  }
+  return { parts, tours };
+}
+const nomPart = part => part.map(([i, a, b]) => nomSourate(i) + (entiere(i, a, b) ? "" : " (" + nomPassage(i, a, b) + ")")).join(enArabe() ? "، " : ", ");
+function lignePart(x, k, titre) {
+  return `<li><button class="obj avec-lecture" data-part="${k}"><i>${LIRE}</i><span class="noms-obj"><b>${titre}</b><span>${nomPart(x.parts[k])}</span></span></button>` +
+    `<button class="plus-su" data-fait="${k}" aria-pressed="${!!x.ok[k]}" aria-label="${T("C’est révisé")} : ${titre}">${COCHE}</button></li>`;
+}
+function afficherPlan(connu) {
+  const x = lirePlan();
+  $("planOuvrir").textContent = T(x ? "Modifier le programme" : "Créer mon programme");
+  $("planOuvrir").className = x ? "lien" : "contour";
+  $("planOuvrir").disabled = !x && !connu;
+  if (!x) { $("planVue").innerHTML = `<p class="note">${T(connu ? "Révisez tout ce que vous connaissez en plusieurs jours, un peu après chaque prière." : "Ajoutez d’abord ce que vous connaissez.")}</p>`; return; }
+  const j = Math.max(0, jour() - x.d), m = x.pr.length, debut = Math.min(j, x.n) * m;
+  const faites = x.parts.filter((_, k) => x.ok[k]).length, retard = x.parts.map((_, k) => k).filter(k => k < debut && !x.ok[k]);
+  const fini = j >= x.n;
+  $("planVue").innerHTML = `<p class="note">${fini ? retard.length ? T("Jour {0} sur {1}", x.n, x.n) : T("Programme terminé, bravo") : T("Jour {0} sur {1}", j + 1, x.n)}</p><div class="trait"><u style="width:${faites / x.parts.length * 100}%"></u></div><ul class="lignes">` +
+    (retard.length ? lignePart(x, retard[0], T("En retard : {0}", retard.length)) : "") +
+    (fini ? "" : x.pr.map((q, k) => lignePart(x, debut + k, T("Après {0}", T(PRIERES[q])))).join("")) + "</ul>";
+}
+function noterPart(k, oui) {
+  const x = lirePlan(); if (!x || !x.parts[k]) return;
+  if (oui) x.ok[k] = 1; else delete x.ok[k];
+  garder("plan", x); afficherProgression();
+}
+parId("planVue").onclick = e => {
+  const b = e.target.closest("button"), x = lirePlan(); if (!b || !x) return;
+  if (b.dataset.fait) {
+    noterPart(b.dataset.fait, !x.ok[b.dataset.fait]);
+    const n = $("planVue").querySelector(`[data-fait="${b.dataset.fait}"]`); if (n) n.focus({ preventScroll: true });
+    return;
+  }
+  partEnCours = +b.dataset.part; file = x.parts[partEnCours]; rang = 0;
+  aller(file[0][0], file[0][1], file[0][2], true);
+};
+let prieres = [0, 1, 2, 3, 4];
+function majPlan() {
+  $("planPrieres").innerHTML = PRIERES.map((q, k) => `<button data-priere="${k}" aria-pressed="${prieres.includes(k)}">${T(q)}</button>`).join("");
+  $("planOk").disabled = !prieres.length;
+  if (!prieres.length) { $("planEstime").textContent = T("Choisissez au moins une prière."); return; }
+  if (moteur !== "pret") { $("planEstime").textContent = ""; return; }   // le texte du Coran arrive encore
+  const p = progression(), nb = $("planJours").value * prieres.length, { parts, tours } = partager(p, nb);
+  const versets = parts.reduce((x, l) => x + l.reduce((y, [, a, b]) => y + b - a + 1, 0), 0);
+  $("planEstime").textContent = T("Environ {0} versets après chaque prière choisie.", Math.max(1, Math.round(versets / nb))) + (tours > 1 ? " " + T("Vous reverrez tout environ {0} fois.", tours) : "");
+}
+parId("planOuvrir").onclick = () => {
+  const x = lirePlan();
+  $("planJours").innerHTML = DUREES.map(n => `<option value="${n}">${T("{0} jours", n)}</option>`).join("");
+  $("planJours").value = x ? x.n : 30;
+  prieres = x ? x.pr.slice() : [0, 1, 2, 3, 4];
+  $("planStop").hidden = !x;
+  $("planOk").hidden = !Object.keys(progression().su).length;
+  if ($("planOk").hidden) $("planEstime").textContent = T("Ajoutez d’abord ce que vous connaissez."); else majPlan();
+  $("dlgPlan").showModal(); $("dlgPlan").scrollTop = 0;
+};
+parId("planJours").onchange = () => { if (!$("planOk").hidden) majPlan(); };
+parId("planPrieres").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const k = +b.dataset.priere;
+  prieres = prieres.includes(k) ? prieres.filter(x => x !== k) : prieres.concat(k).sort();
+  majPlan(); $("planPrieres").children[k].focus();
+};
+parId("planOk").onclick = function creer() {
+  if (moteur === "echec") return location.reload();
+  if (moteur !== "pret") { attendre(true); chargerMoteur(); return setTimeout(creer, 300); }
+  const n = +$("planJours").value;
+  const ok = garder("plan", { d: jour(), n, pr: prieres, parts: partager(progression(), n * prieres.length).parts, ok: {} });
+  $("dlgPlan").close(); annoncer(T(ok ? "Programme créé" : "Ce navigateur n’a pas pu enregistrer.")); afficherProgression();
+};
+parId("planStop").onclick = () => { try { localStorage.removeItem("plan"); } catch {} $("dlgPlan").close(); annoncer(T("Programme supprimé")); afficherProgression(); };
 
 /* ---------- Trois pages : les sourates, la progression, l'application ---------- */
 let ongletVu = "sourates", hauteurListe = 0;

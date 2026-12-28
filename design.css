@@ -139,6 +139,11 @@ h1{font:600 2.7rem/1.1 var(--titre);margin:6px 0 12px;color:#fff6e0}
 .choix-rev svg{width:18px;height:18px}
 .choix-rev[aria-pressed=true] i{background:var(--vert);color:var(--or)}
 .rev-bas{position:-webkit-sticky;position:sticky;bottom:-20px;bottom:calc(-20px - env(safe-area-inset-bottom,0px));padding:10px 0 14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--page)}
+.prieres{display:flex;flex-wrap:wrap;margin:0 -4px 12px}
+.prieres button{flex:1 0 28%;min-height:46px;margin:4px;border:1.5px solid var(--vert3);border-radius:23px;background:none;color:var(--vert)}
+.prieres [aria-pressed=true]{background:var(--vert);color:var(--page);font-weight:700}
+.feuille .champs+h3{margin-top:16px}
+#planVue .plus-su:not([aria-pressed=true]) svg{opacity:.35}
 .obj .etat{color:var(--vert3);font-weight:700}
 .lignes{list-style:none;margin:0 0 14px;padding:0}
 .lignes li{display:flex;align-items:center;border-top:1px solid var(--trait)}

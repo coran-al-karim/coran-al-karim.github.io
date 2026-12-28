@@ -16,7 +16,7 @@
 <link rel="canonical" href="https://coran-al-karim.github.io/">
 <link rel="preload" href="titres.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="texte-ar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="design.css?v=43">
+<link rel="stylesheet" href="design.css?v=44">
 </head>
 <body>
 <div id="accueil">
@@ -70,6 +70,11 @@
             <h3>Objectifs à atteindre</h3>
             <ul class="lignes" id="progListe"></ul>
           </div>
+        </section>
+        <section class="carte" id="progPlan">
+          <h3>Programme de révision</h3>
+          <div id="planVue"></div>
+          <button class="contour" id="planOuvrir"></button>
         </section>
         <section class="carte" id="progRevision">
           <h3>Réviser</h3>
@@ -246,6 +251,19 @@
   </section>
 </dialog>
 
+<dialog class="feuille" id="dlgPlan" aria-labelledby="dlgPlanT">
+  <div class="feuille-tete"><h2 id="dlgPlanT">Programme de révision</h2><button data-fermer>Fermer</button></div>
+  <section>
+    <div class="champs"><label class="large">En combien de jours ? <select id="planJours"></select></label></div>
+    <h3>Après quelles prières ?</h3>
+    <div class="prieres" id="planPrieres" role="group" aria-label="Après quelles prières ?"></div>
+    <p class="note" id="planEstime"></p>
+    <button class="plein-or" id="planOk">Créer mon programme</button>
+    <p class="note">Le programme prend tout ce que vous connaissez aujourd’hui.</p>
+    <button class="lien" id="planStop">Supprimer le programme</button>
+  </section>
+</dialog>
+
 <dialog class="feuille" id="dlgBilan" aria-labelledby="dlgBilanT">
   <div class="feuille-tete"><h2 id="dlgBilanT">Révision terminée</h2><button data-fermer>Fermer</button></div>
   <section>
@@ -292,9 +310,9 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="auto"></audio>
 
-<script src="langue.js?v=42"></script>
+<script src="langue.js?v=43"></script>
 <script src="sourates.js?v=30"></script>
-<script src="progression.js?v=13"></script>
+<script src="progression.js?v=14"></script>
 <script src="accueil.js?v=41"></script>
 </body>
 </html>
