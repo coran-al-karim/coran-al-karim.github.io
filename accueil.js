@@ -10,7 +10,7 @@ let filtre = "tout";
 const nomSourate = i => sourates[i][enArabe() ? 3 : 1];
 
 /* ---------- Le lecteur, chargé une seule fois ---------- */
-const MOTEUR = ["quran.js", "audios.js?v=30", "mushaf.js?v=11", "tajwid.js?v=12", "app.js?v=32", "outils.js?v=33"];
+const MOTEUR = ["quran.js", "audios.js?v=30", "mushaf.js?v=11", "tajwid.js?v=12", "app.js?v=32", "outils.js?v=34"];
 let moteur = "absent", demande = null;   // "absent", "charge", "pret" ou "echec"
 function chargerMoteur() {
   if (moteur !== "absent") return;
@@ -41,10 +41,11 @@ function annoncer(m) {
   $("toast").textContent = m; $("toast").classList.add("show");
   clearTimeout(annoncer.t); annoncer.t = setTimeout(() => $("toast").classList.remove("show"), 4000);
 }
-function aller(i, verset = 0) {
+function aller(i, verset = 0, fin) {   // fin : passage à apprendre, en boucle
+  if (moteur === "pret" && fin !== undefined) return ouvrirLien({ i, a: verset, b: fin }, true);
   if (moteur === "pret") { ouvrir(i); if (verset > 0) allerVerset(verset); return; }
   if (moteur === "echec") return location.reload();
-  demande = [i, verset]; attendre(true); chargerMoteur();
+  demande = [i, verset, fin]; attendre(true); chargerMoteur();
 }
 
 /* ---------- Liste des sourates ---------- */
@@ -52,14 +53,15 @@ function aller(i, verset = 0) {
 const simple = s => s.replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, "").replace(/ٱ/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[‘’'`]/g, "").trim();
 function liste() {
   const q = simple($("search").value).replace(/^سوره /, "");
+  const p = progression();
   let h = "";
   sourates.forEach(([num, tr, fr, ar], i) => {
     if (filtre === "amma" && num < 78) return;
     if (q && ![tr, fr, ar].some(x => simple(x).includes(q)) && String(num) !== q) return;
-    const nb = T("{0} versets", NB_VERSETS[i]);
+    const nb = T("{0} versets", NB_VERSETS[i]), su = nbSus(p, i) / NB_VERSETS[i];
     h += `<li><button class="item${i === idx ? " joue" : ""}" data-n="${i}"><span class="num">${numero(num)}</span><span class="noms">` +
       (enArabe() ? `<span class="titre-ar">${ar}</span></span><span class="nb">${nb}</span>`
-        : `<span class="tr">${tr}</span><span class="fr">${fr}, ${nb}</span></span><span class="ar" lang="ar" dir="rtl">${ar}</span>`) + "</button></li>";
+        : `<span class="tr">${tr}</span><span class="fr">${fr}, ${nb}</span></span><span class="ar" lang="ar" dir="rtl">${ar}</span>`) + (su ? `<i class="su${su === 1 ? " complet" : ""}" style="width:${su * 100}%"></i>` : "") + "</button></li>";
   });
   $("list").innerHTML = h || `<li class="vide">${T("Aucune sourate trouvée")}</li>`;
 }
@@ -93,6 +95,7 @@ $("installer").onclick = () => {
 
 /* ---------- Textes et reprise de la dernière lecture ---------- */
 function reprise() {
+  afficherProgression();
   let r = null;
   try { r = JSON.parse(localStorage.getItem("reprise")); } catch {}
   const ok = Array.isArray(r) && r[0] >= 0 && r[0] < 114 && r[1] >= 0 && r[1] < NB_VERSETS[r[0]];

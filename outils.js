@@ -1,7 +1,5 @@
 // Outils d'apprentissage : passage à répéter, texte caché, partage.
 // Tout ce qui est noté ici reste sur l'appareil de l'élève.
-const lirePref = (cle, defaut) => { try { const x = JSON.parse(localStorage.getItem(cle)); return x === null ? defaut : x; } catch { return defaut; } };
-const garder = (cle, valeur) => { try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch {} };
 // Message partagé : toujours en arabe puis en français, quelle que soit la langue du site
 function deuxLangues(phrase, ...versetsCites) {
   const mettre = (s, nom) => s.replace(/\{(\d)\}/g, (_, k) => [nom, idx + 1, ...versetsCites][k]);
@@ -9,27 +7,9 @@ function deuxLangues(phrase, ...versetsCites) {
 }
 const titrePartage = () => sourates[idx][3] + " - " + sourates[idx][1];
 
-/* ---------- Fenêtres ---------- */
-// Anciens téléphones sans <dialog> : on ajoute nous-mêmes l'ouverture, la fermeture et le fond sombre
-if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) {
-  const fond = document.createElement("div"); fond.className = "fond-feuille"; fond.hidden = true; $("np").appendChild(fond);
-  for (const d of document.querySelectorAll("dialog")) {
-    d.classList.add("simulee");
-    d.showModal = () => { d.setAttribute("open", ""); fond.hidden = false; fond.onclick = d.close; };
-    d.close = () => { d.removeAttribute("open"); fond.hidden = true; };
-  }
-}
-for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", e => {
-  if (e.target === d || e.target.closest("[data-fermer]")) d.close();
-});
 function remplirVersets(select, choisi) {
   select.innerHTML = versets().map((_, i) => `<option value="${i}">${numero(i + 1)}</option>`).join("");
   select.value = choisi;
-}
-// Le dernier verset ne peut pas être avant le premier
-function lierPassage(de, a) {
-  de.onchange = () => { if (+a.value < +de.value) a.value = de.value; };
-  a.onchange = () => { if (+a.value < +de.value) de.value = a.value; };
 }
 lierPassage($("pDe"), $("pA"));
 lierPassage($("shDe"), $("shA"));
@@ -66,6 +46,10 @@ $("outils").onclick = () => {
   majReglages();
   $("dlgOutils").showModal();
   $("dlgOutils").scrollTop = 0;
+};
+$("progNp").onclick = () => {   // proposé d'office : le passage en cours
+  $("dlgOutils").close();
+  if (seance) ouvrirNote(idx, Math.max(0, seance.a), seance.b); else ouvrirNote(idx);
 };
 $("pGo").onclick = () => {
   const r = { quoi: choix.quoi, rp: choix.rp, rv: +$("pVerset").value, pause: +$("pPause").value };
@@ -157,10 +141,12 @@ $("shPassage").onclick = () => {
 };
 
 // Un lien reçu s'ouvre au bon endroit, en pause : les navigateurs exigent un appui pour lancer le son
-function ouvrirLien(l) {
+function ouvrirLien(l, jouer = false) {
   ouvrir(l.i, false);
   // Les versets envoyés tournent à l'infini, quels que soient les réglages de l'élève
-  if (l.a !== undefined) demarrerSeance(l.a, l.b === undefined ? l.a : l.b, { rv: 1, rp: 0, pause: 0 }, false);
+  if (l.a !== undefined) demarrerSeance(l.a, l.b === undefined ? l.a : l.b, { rv: 1, rp: 0, pause: 0 }, jouer);
+  if (jouer) return;   // objectif touché sur la première page
+  if (l.a !== undefined) objectifRecu(l.i, l.a, l.b === undefined ? l.a : l.b);
   message(l.b !== undefined ? T("Versets {0} à {1} à apprendre : touchez lecture.", l.a + 1, l.b + 1) : T("Touchez lecture pour écouter."));
 }
 // Le bouton « retour » du téléphone ferme la sourate au lieu de quitter le site

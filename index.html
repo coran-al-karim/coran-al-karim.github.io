@@ -16,7 +16,7 @@
 <link rel="canonical" href="https://coran-al-karim.github.io/">
 <link rel="preload" href="titres.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="texte-ar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="design.css?v=31">
+<link rel="stylesheet" href="design.css?v=32">
 </head>
 <body>
 <div id="accueil">
@@ -54,6 +54,13 @@
       <button id="installer" aria-expanded="false" aria-controls="installerAide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10.500l5 5 5-5M4 20h16"/></svg><span data-t="Installer l’application">ثبّت التطبيق</span></button>
       <p id="installerAide" hidden></p>
     </div>
+    <section class="prog" aria-labelledby="progT">
+      <h2 id="progT" data-t="Ma progression">تقدّمي في الحفظ</h2>
+      <div id="progJauges"></div>
+      <h3 data-t="Objectifs à atteindre">أهداف الحفظ</h3>
+      <ul id="progListe"></ul>
+      <button class="contour" id="progAjout" data-t="Ajouter ce que je connais">أضف ما تحفظه</button>
+    </section>
     <div class="cherche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><input id="search" type="search" placeholder="اسم السورة أو رقمها" data-p="Nom ou numéro de sourate" aria-label="Rechercher une sourate" autocomplete="off"></div>
     <div class="filtres" role="group" aria-label="Filtrer les sourates">
       <button data-f="tout" aria-pressed="true" data-t="Toutes">كل السور</button><button data-f="amma" aria-pressed="false" data-t="Juz ‘Amma">جزء عمّ</button>
@@ -145,6 +152,9 @@
 <dialog class="feuille" id="dlgOutils" aria-labelledby="dlgOutilsT">
   <div class="feuille-tete"><h2 id="dlgOutilsT">Outils</h2><button data-fermer>Fermer</button></div>
   <section>
+    <button class="contour large" id="progNp">Noter ma progression</button>
+  </section>
+  <section>
     <h3>Réglages</h3>
     <p class="etiquette">Vitesse</p>
     <div class="segments" role="group" aria-label="Vitesse">
@@ -171,6 +181,26 @@
   </section>
 </dialog>
 
+<dialog class="feuille" id="dlgProg" aria-labelledby="dlgProgT">
+  <div class="feuille-tete"><h2 id="dlgProgT">Ma progression</h2><button data-fermer>Fermer</button></div>
+  <section>
+    <div class="champs"><label class="large">Sourate <select id="progS"></select></label></div>
+    <p class="note" id="progEtat"></p>
+    <div class="segments grands" role="group" aria-label="Sourate">
+      <button data-etendue="tout">Toute la sourate</button><button data-etendue="partie">Une partie</button>
+    </div>
+    <div class="champs partie" id="progChamps">
+      <label>Du verset <select id="progDe"></select></label>
+      <label>Au verset <select id="progA"></select></label>
+    </div>
+    <div class="segments grands etats" role="group" aria-label="Ma progression">
+      <button data-etat="su">Je le connais</button><button data-etat="obj">À apprendre</button><button data-etat="non">Retirer</button>
+    </div>
+    <button class="plein-or" id="progGo">Enregistrer</button>
+    <p class="note">Votre progression reste sur cet appareil.</p>
+  </section>
+</dialog>
+
 <dialog class="feuille" id="dlgPartage" aria-labelledby="dlgPartageT">
   <div class="feuille-tete"><h2 id="dlgPartageT">Partager</h2><button data-fermer>Fermer</button></div>
   <section>
@@ -186,8 +216,9 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="auto"></audio>
 
-<script src="langue.js?v=33"></script>
+<script src="langue.js?v=34"></script>
 <script src="sourates.js?v=30"></script>
-<script src="accueil.js?v=34"></script>
+<script src="progression.js?v=1"></script>
+<script src="accueil.js?v=35"></script>
 </body>
 </html>
