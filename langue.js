@@ -116,12 +116,12 @@ const AR = {
 // Le site s'ouvre toujours en arabe ; le bouton fait passer en français
 let langue = "ar";
 const enArabe = () => langue === "ar";
-// Numéros de versets en chiffres arabes quand la phrase est en arabe
+// En arabe, tous les numéros sont en chiffres arabes
 const chiffres = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
-const versetEnArabe = /الآية|الآيات \{|^\{0\}،/;
+const numero = n => enArabe() ? chiffres(n) : n;
 function T(phrase, ...valeurs) {
   const s = enArabe() ? AR[phrase] || phrase : phrase, r = s.replace(/\{(\d)\}/g, (_, i) => valeurs[i]);
-  return enArabe() && versetEnArabe.test(s) ? chiffres(r) : r;
+  return enArabe() ? chiffres(r) : r;
 }
 
 // Textes fixes de la page : on retient la phrase française d'origine de chacun

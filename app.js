@@ -304,7 +304,7 @@ function surligner() {
 function entete() {
   const [num, tr, fr, ar] = sourates[idx], p = prof();
   $("titre").textContent = ar;
-  $("sousTitre").textContent = enArabe() ? `${num}. ${T("{0} versets", versets().length)}` : `${num}. ${tr}, ${fr}`;
+  $("sousTitre").textContent = enArabe() ? `${numero(num)}. ${T("{0} versets", versets().length)}` : `${num}. ${tr}, ${fr}`;
   $("voix").textContent = T("Récitateur : {0}", nomDe(DEMO)); $("voix").hidden = !!p;   // le nom du professeur est sur l'accueil
   if ("mediaSession" in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: enArabe() ? ar : `${num}. ${tr}`, artist: p ? "" : nomDe(DEMO), album: T("Révision du Coran") });
 }
