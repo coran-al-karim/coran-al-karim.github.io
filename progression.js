@@ -62,13 +62,14 @@ function garderProgression(p, dire) {
   if (ok && navigator.storage && navigator.storage.persist && !/Firefox/.test(navigator.userAgent)) navigator.storage.persist().catch(() => {});
   afficherProgression(); liste();
 }
-// Lien du professeur ouvert : le passage devient un objectif
+// Lien du professeur ouvert : le passage est tout de suite en cours d'apprentissage
 function objectifRecu(i, a, b) {
   const p = progression();
   if (estSu(p, [i, a, b])) return annoncer(T("Vous connaissez déjà ce passage"));
-  if (objectif(p, i, a, b)) return;
-  ajouterObjectif(p, i, a, b);
-  garderProgression(p, "Ajouté à vos objectifs");
+  const o = objectif(p, i, a, b);
+  if (o && o[3]) return;
+  ajouterObjectif(p, i, a, b, 1);
+  garderProgression(p, "Ajouté à « En cours d’apprentissage »");
 }
 // L'élève lance la récitation d'un objectif : il passe « en cours »
 function commencerObjectif(i, a, b) {
@@ -107,8 +108,8 @@ function afficherProgression() {
   let tout = 0, total = 0;
   NB_VERSETS.forEach((n, i) => { tout += nbSus(p, i); total += n; });
   $("progJauges").innerHTML = jauge(T("Juz ‘Amma"), ...compteJuz(p, 29), 29) + jauge(T("Tout le Coran"), tout, total, -1);
-  $("progCours").innerHTML = p.obj.filter(o => o[3]).map(o => ligneObjectif(p, o)).join("") || vide("Un objectif vient ici dès que vous commencez à l’écouter.");
-  $("progListe").innerHTML = p.obj.filter(o => !o[3]).map(o => ligneObjectif(p, o)).join("") || vide("Ouvrez le lien envoyé par votre professeur : le passage s’ajoute ici.");
+  $("progCours").innerHTML = p.obj.filter(o => o[3]).map(o => ligneObjectif(p, o)).join("") || vide("Ouvrez le lien envoyé par votre professeur : le passage s’ajoute ici.");
+  $("progListe").innerHTML = p.obj.filter(o => !o[3]).map(o => ligneObjectif(p, o)).join("") || vide("Pour plus tard : dans « Tout le Coran », touchez le nom d’une sourate, puis « À apprendre ».");
   const connus = aReviser(), reste = resteDuJour(connus).length;
   $("progReste").textContent = !connus.length ? T("Ajoutez d’abord ce que vous connaissez.") : reste ? T("À réviser aujourd’hui : {0}", reste) : T("Tout est révisé aujourd’hui, bravo");
   $("progTout").disabled = $("progRev").disabled = !connus.length;

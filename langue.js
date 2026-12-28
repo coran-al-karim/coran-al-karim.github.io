@@ -48,7 +48,9 @@ const AR = {
   "Confirmez.": "أكّد التثبيت.",
   // Juz
   "En cours": "قيد الحفظ",
-  "Un objectif vient ici dès que vous commencez à l’écouter.": "ينتقل الهدف إلى هنا عندما تبدأ الاستماع إليه.",
+  "En cours d’apprentissage": "قيد الحفظ",
+  "Ajouté à « En cours d’apprentissage »": "أُضيف إلى «قيد الحفظ»",
+  "Pour plus tard : dans « Tout le Coran », touchez le nom d’une sourate, puis « À apprendre ».": "لما بعد: في «القرآن كاملًا» المس اسم السورة، ثم «للحفظ».",
   "Juz Tabarak": "جزء تبارك",
   "Juz Qad Sami‘a": "جزء قد سمع",
   "Juz {0}": "الجزء {0}",
@@ -191,8 +193,9 @@ const AR = {
   "Copiez ce lien :": "انسخ هذا الرابط:"
 };
 
-// Le site s'ouvre toujours en arabe ; le bouton fait passer en français
+// En arabe à la première ouverture ; ensuite, la dernière langue choisie sur cet appareil
 let langue = "ar";
+try { if (localStorage.getItem("langue") === "fr") langue = "fr"; } catch {}
 const enArabe = () => langue === "ar";
 // En arabe, tous les numéros sont en chiffres arabes
 const chiffres = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
@@ -230,6 +233,7 @@ function traduirePage() {
 }
 function choisirLangue(l) {
   langue = l;
+  try { localStorage.setItem("langue", l); } catch {}
   traduirePage();
   accueilTextes(); reprise(); liste();
   if (moteur !== "pret") return;
