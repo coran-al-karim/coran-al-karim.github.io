@@ -51,19 +51,11 @@ function aller(i, verset = 0, fin, revision) {   // fin : passage à apprendre e
 /* ---------- Liste des sourates ---------- */
 // Recherche : on ignore majuscules, accents, voyelles arabes et formes de l'alif
 const simple = s => s.replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, "").replace(/ٱ/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[‘’'`]/g, "").trim();
-const pageJuz = j => j === 0 ? 1 : j * 20 + (j === 6 || j === 10 ? 1 : 2);   // pages du mushaf de Médine
-function titreJuz(j) {
-  const [s, v] = JUZ[j];
-  return `<li class="tete-juz" id="juz${j}"><button data-n="${s - 1}" data-v="${v - 1}"><b>${nomJuz(j)}</b>` +
-    `<span>${debutJuz(j)}</span><em>${T("Page {0}", pageJuz(j))}</em></button></li>`;
-}
 function liste() {
   const q = simple($("search").value).replace(/^سوره /, "");
   const p = progression();
   let h = "";
   sourates.forEach(([num, tr, fr, ar], i) => {
-    // Titre de chaque juz avant la première sourate qui le suit, comme dans le mushaf
-    if (!q) h += juzAvant(i).map(titreJuz).join("");
     if (q && ![tr, fr, ar].some(x => simple(x).includes(q)) && String(num) !== q) return;
     const nb = T("{0} versets", NB_VERSETS[i]), su = nbSus(p, i) / NB_VERSETS[i];
     h += `<li><button class="item${i === idx ? " joue" : ""}" data-n="${i}"><span class="num">${numero(num)}</span><span class="noms">` +
@@ -72,7 +64,7 @@ function liste() {
   });
   $("list").innerHTML = h || `<li class="vide">${T("Aucune sourate trouvée")}</li>`;
 }
-$("list").onclick = e => { const b = e.target.closest("button"); if (b) aller(+b.dataset.n, +b.dataset.v || 0); };
+$("list").onclick = e => { const b = e.target.closest(".item"); if (b) aller(+b.dataset.n); };
 $("search").oninput = liste;
 
 /* ---------- Installer le site comme une application ---------- */
