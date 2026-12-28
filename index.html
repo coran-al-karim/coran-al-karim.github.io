@@ -16,7 +16,7 @@
 <link rel="canonical" href="https://coran-al-karim.github.io/">
 <link rel="preload" href="titres.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="texte-ar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="design.css?v=44">
+<link rel="stylesheet" href="design.css?v=45">
 </head>
 <body>
 <div id="accueil">
@@ -257,9 +257,12 @@
     <div class="champs"><label class="large">En combien de jours ? <select id="planJours"></select></label></div>
     <h3>Après quelles prières ?</h3>
     <div class="prieres" id="planPrieres" role="group" aria-label="Après quelles prières ?"></div>
+    <h3>Quand commencer ?</h3>
+    <div class="segments grands" id="planDebut" role="group" aria-label="Quand commencer ?"><button data-debut="0">Aujourd’hui</button><button data-debut="1">Demain</button></div>
     <p class="note" id="planEstime"></p>
     <button class="plein-or" id="planOk">Créer mon programme</button>
     <p class="note">Le programme prend tout ce que vous connaissez aujourd’hui.</p>
+    <p class="note" id="planRefaire">Votre programme et votre assiduité repartiront de zéro.</p>
     <button class="lien" id="planStop">Supprimer le programme</button>
   </section>
 </dialog>
@@ -310,9 +313,9 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="auto"></audio>
 
-<script src="langue.js?v=44"></script>
+<script src="langue.js?v=45"></script>
 <script src="sourates.js?v=30"></script>
-<script src="progression.js?v=14"></script>
+<script src="progression.js?v=15"></script>
 <script src="accueil.js?v=42"></script>
 </body>
 </html>

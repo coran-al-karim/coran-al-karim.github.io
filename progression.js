@@ -298,6 +298,7 @@ parId("bilanNon").onclick = () => noterBilan(false);
 /* ---------- Programme : tout ce qui est connu, partagé sur plusieurs jours, un peu après chaque prière ----------
    plan = { d: premier jour, n: nombre de jours, pr: prières choisies, parts: [[[sourate, premier, dernier], …], …], ok: { part: 1 } } */
 const PRIERES = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"], DUREES = [7, 10, 15, 20, 30, 40, 60, 90];
+const jourPlan = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4 - 108e5) / 864e5);   // la journée finit à 3 h du matin : Isha peut être révisé après minuit
 let partEnCours = null;   // la part du programme que l'élève est en train de réviser
 function lirePlan() {
   const x = lirePref("plan", null);
@@ -343,18 +344,27 @@ function afficherPlan(connu) {
   $("planOuvrir").className = x ? "lien" : "contour";
   $("planOuvrir").disabled = !x && !connu;
   if (!x) { $("planVue").innerHTML = `<p class="note">${T(connu ? "Révisez tout ce que vous connaissez en plusieurs jours, un peu après chaque prière." : "Ajoutez d’abord ce que vous connaissez.")}</p>`; return; }
-  const j = Math.max(0, jour() - x.d), m = x.pr.length, debut = Math.min(j, x.n) * m;
-  const faites = x.parts.filter((_, k) => x.ok[k]).length, retard = x.parts.map((_, k) => k).filter(k => k < debut && !x.ok[k]);
-  const fini = j >= x.n;
-  $("planVue").innerHTML = `<p class="note">${fini ? retard.length ? T("Jour {0} sur {1}", x.n, x.n) : T("Programme terminé, bravo") : T("Jour {0} sur {1}", j + 1, x.n)}</p><div class="trait"><u style="width:${faites / x.parts.length * 100}%"></u></div><ul class="lignes">` +
-    (retard.length ? lignePart(x, retard[0], T("En retard : {0}", retard.length)) : "") +
-    (fini ? "" : x.pr.map((q, k) => lignePart(x, debut + k, T("Après {0}", T(PRIERES[q])))).join("")) + "</ul>";
+  const m = x.pr.length, j = jourPlan() - x.d, titre = k => T("Après {0}", T(PRIERES[x.pr[k % m]]));
+  if (j < 0) { $("planVue").innerHTML = `<p class="note">${T("Le programme commence demain.")}</p>`; return; }
+  const ouvert = $("planVue").querySelector("details[open]"), fini = j >= x.n, debut = Math.min(j, x.n) * m;
+  const passees = x.parts.map((_, k) => k).filter(k => k < debut);
+  const faites = x.parts.filter((_, k) => x.ok[k] === 1).length, manquees = passees.filter(k => x.ok[k] !== 1);
+  const rattraper = manquees.filter(k => !x.ok[k]), comptees = faites + manquees.length;
+  const taux = Math.floor(faites / comptees * 100);   // ce qui reste à faire aujourd'hui ne compte pas encore
+  $("planVue").innerHTML = `<p class="note">${fini ? T("Programme terminé") : T("Jour {0} sur {1}", j + 1, x.n)}</p>` +
+    (comptees ? `<div class="assiduite"><b>${T("Assiduité")}</b><strong>${T("{0} %", taux)}</strong></div><div class="trait"><u style="width:${taux}%"></u></div>` +
+      `<p class="note comptes"><span>${T("Fait : {0}", faites)}</span><span class="${manquees.length ? "manque" : ""}">${T("Manqué : {0}", manquees.length)}</span></p>` : "") +
+    (fini ? "" : `<ul class="lignes">${x.pr.map((_, k) => lignePart(x, debut + k, titre(k))).join("")}</ul>`) +
+    (rattraper.length ? `<details class="plus"${ouvert ? " open" : ""}><summary>${T("À rattraper : {0}", rattraper.length)}</summary><p class="note">${T("Rattraper aide à ne rien oublier, mais ne change pas l’assiduité.")}</p><ul class="lignes">` +
+      rattraper.map(k => lignePart(x, k, T("Jour {0}", Math.floor(k / m) + 1) + (enArabe() ? "، " : ", ") + titre(k))).join("") + "</ul></details>" : "");
 }
+// 1 = fait le jour même, 2 = rattrapé après un jour manqué
 function noterPart(k, oui) {
   const x = lirePlan(); if (!x || !x.parts[k]) return;
-  if (oui) x.ok[k] = 1; else delete x.ok[k];
+  if (!oui) delete x.ok[k]; else if (!x.ok[k]) x.ok[k] = Math.floor(k / x.pr.length) < jourPlan() - x.d ? 2 : 1;
   garder("plan", x); afficherProgression();
 }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && lirePlan()) afficherProgression(); });   // le jour a pu changer
 parId("planVue").onclick = e => {
   const b = e.target.closest("button"), x = lirePlan(); if (!b || !x) return;
   if (b.dataset.fait) {
@@ -365,7 +375,9 @@ parId("planVue").onclick = e => {
   partEnCours = +b.dataset.part; file = x.parts[partEnCours]; rang = 0;
   aller(file[0][0], file[0][1], file[0][2], true);
 };
-let prieres = [0, 1, 2, 3, 4];
+let prieres = [0, 1, 2, 3, 4], debutPlan = 0;
+function choisirDebut(n) { debutPlan = n; for (const b of $("planDebut").children) b.setAttribute("aria-pressed", +b.dataset.debut === n); }
+parId("planDebut").onclick = e => { const b = e.target.closest("button"); if (b) choisirDebut(+b.dataset.debut); };
 function majPlan() {
   $("planPrieres").innerHTML = PRIERES.map((q, k) => `<button data-priere="${k}" aria-pressed="${prieres.includes(k)}">${T(q)}</button>`).join("");
   $("planOk").disabled = !prieres.length;
@@ -380,6 +392,8 @@ parId("planOuvrir").onclick = () => {
   $("planJours").innerHTML = DUREES.map(n => `<option value="${n}">${T("{0} jours", n)}</option>`).join("");
   $("planJours").value = x ? x.n : 30;
   prieres = x ? x.pr.slice() : [0, 1, 2, 3, 4];
+  const h = new Date().getHours(); choisirDebut(h >= 3 && h < 10 ? 0 : 1);   // en cours de journée, les prières déjà passées seraient manquées
+  $("planRefaire").hidden = !x;
   $("planStop").hidden = !x;
   $("planOk").hidden = !Object.keys(progression().su).length;
   if ($("planOk").hidden) $("planEstime").textContent = T("Ajoutez d’abord ce que vous connaissez."); else majPlan();
@@ -396,7 +410,7 @@ parId("planOk").onclick = function creer() {
   if (moteur === "echec") return location.reload();
   if (moteur !== "pret") { attendre(true); chargerMoteur(); return setTimeout(creer, 300); }
   const n = +$("planJours").value;
-  const ok = garder("plan", { d: jour(), n, pr: prieres, parts: partager(progression(), n * prieres.length).parts, ok: {} });
+  const ok = garder("plan", { d: jourPlan() + debutPlan, n, pr: prieres, parts: partager(progression(), n * prieres.length).parts, ok: {} });
   $("dlgPlan").close(); annoncer(T(ok ? "Programme créé" : "Ce navigateur n’a pas pu enregistrer.")); afficherProgression();
 };
 parId("planStop").onclick = () => { try { localStorage.removeItem("plan"); } catch {} $("dlgPlan").close(); annoncer(T("Programme supprimé")); afficherProgression(); };

@@ -143,6 +143,10 @@ h1{font:600 2.7rem/1.1 var(--titre);margin:6px 0 12px;color:#fff6e0}
 .prieres button{flex:1 0 28%;min-height:46px;margin:4px;border:1.5px solid var(--vert3);border-radius:23px;background:none;color:var(--vert)}
 .prieres [aria-pressed=true]{background:var(--vert);color:var(--page);font-weight:700}
 .feuille .champs+h3{margin-top:16px}
+.assiduite{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.assiduite strong{font-size:1.7rem;line-height:1.2;color:var(--vert)}
+.carte .comptes{display:flex;justify-content:space-between}
+.comptes .manque{color:#9b2f1f;font-weight:700}
 #planVue .plus-su:not([aria-pressed=true]) svg{opacity:.35}
 .obj .etat{color:var(--vert3);font-weight:700}
 .lignes{list-style:none;margin:0 0 14px;padding:0}
