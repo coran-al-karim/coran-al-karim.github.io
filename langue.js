@@ -50,6 +50,8 @@ const AR = {
   "Versets": "الآيات",
   "Juz": "الأجزاء",
   "Hizb": "الأحزاب",
+  "Choisissez une ou plusieurs sourates": "اختر سورة أو أكثر",
+  "Réviser la sélection : {0}": "راجع ما اخترته: {0}",
   "Les 30 juz": "الأجزاء الثلاثون",
   "Écouter": "استمع",
   "En cours": "قيد الحفظ",

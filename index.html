@@ -16,7 +16,7 @@
 <link rel="canonical" href="https://coran-al-karim.github.io/">
 <link rel="preload" href="titres.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="texte-ar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="design.css?v=42">
+<link rel="stylesheet" href="design.css?v=43">
 </head>
 <body>
 <div id="accueil">
@@ -240,8 +240,9 @@
   <div class="feuille-tete"><h2 id="dlgRevT">Réviser</h2><button data-fermer>Fermer</button></div>
   <section>
     <p class="note">Le texte est caché : récitez de mémoire, puis écoutez pour vérifier. Ce qui n’a pas été révisé depuis longtemps est en premier.</p>
-    <button class="plein-or" id="revTout">Réviser tout ce que je connais</button>
+    <button class="contour large" id="revTout">Réviser tout ce que je connais</button>
     <ul class="lignes" id="revListe"></ul>
+    <div class="rev-bas" id="revBas"><button class="plein-or" id="revGo"></button></div>
   </section>
 </dialog>
 
@@ -291,9 +292,9 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="auto"></audio>
 
-<script src="langue.js?v=41"></script>
+<script src="langue.js?v=42"></script>
 <script src="sourates.js?v=30"></script>
-<script src="progression.js?v=12"></script>
+<script src="progression.js?v=13"></script>
 <script src="accueil.js?v=41"></script>
 </body>
 </html>

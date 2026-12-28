@@ -133,6 +133,12 @@ h1{font:600 2.7rem/1.1 var(--titre);margin:6px 0 12px;color:#fff6e0}
 .lignes li .jauge{flex:1}
 .lignes li>.plus-su{margin-inline-end:6px}
 #revTout{margin-bottom:14px}
+.choix-rev{display:flex;align-items:center}
+.choix-rev .noms-obj{flex:1}
+.choix-rev i{flex:none;width:32px;height:32px;margin-inline-start:12px;border:1.5px solid var(--vert3);border-radius:50%;color:transparent;display:grid;place-items:center}
+.choix-rev svg{width:18px;height:18px}
+.choix-rev[aria-pressed=true] i{background:var(--vert);color:var(--or)}
+.rev-bas{position:-webkit-sticky;position:sticky;bottom:-20px;bottom:calc(-20px - env(safe-area-inset-bottom,0px));padding:10px 0 14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--page)}
 .obj .etat{color:var(--vert3);font-weight:700}
 .lignes{list-style:none;margin:0 0 14px;padding:0}
 .lignes li{display:flex;align-items:center;border-top:1px solid var(--trait)}

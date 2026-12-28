@@ -237,12 +237,19 @@ function toutReviser() {
   file = r.length ? r : l; rang = 0;   // déjà tout révisé aujourd'hui : on recommence
   aller(file[0][0], file[0][1], file[0][2], true);
 }
+let choisis = [];   // passages cochés dans la fenêtre « Réviser »
 function ouvrirReviser() {
-  file = null;
-  $("revListe").innerHTML = aReviser().map(([i, a, b, j]) => `<li><button class="obj" data-rev="${i},${a},${b}"><b>${nomSourate(i)}</b><span>${nomPassage(i, a, b)}</span></button><span class="quand">${dernierJour(j)}</span></li>`).join("") ||
+  file = null; choisis = [];
+  const l = aReviser();
+  $("revListe").innerHTML = l.map(([i, a, b, j]) => `<li><button class="obj choix-rev" data-rev="${i},${a},${b}" aria-pressed="false"><span class="noms-obj"><b>${nomSourate(i)}</b><span>${nomPassage(i, a, b)}</span></span><span class="quand">${dernierJour(j)}</span><i>${COCHE}</i></button></li>`).join("") ||
     `<li class="vide">${T("Ajoutez d’abord ce que vous connaissez.")}</li>`;
-  $("revTout").hidden = !aReviser().length;
+  $("revTout").hidden = $("revBas").hidden = !l.length;
+  majChoix();
   $("dlgRev").showModal(); $("dlgRev").scrollTop = 0;
+}
+function majChoix() {
+  $("revGo").disabled = !choisis.length;
+  $("revGo").textContent = choisis.length ? T("Réviser la sélection : {0}", choisis.length) : T("Choisissez une ou plusieurs sourates");
 }
 // Texte caché, en pause : l'élève récite, puis touche lecture ; chaque verset apparaît une fois lu
 function lancerRevision(i, a, b) {
@@ -272,8 +279,15 @@ parId("progTout").onclick = toutReviser;
 parId("revTout").onclick = () => { $("dlgRev").close(); toutReviser(); };
 parId("revListe").onclick = e => {
   const b = e.target.closest("[data-rev]"); if (!b) return;
-  const [i, a, z] = b.dataset.rev.split(",").map(Number);
-  file = null; $("dlgRev").close(); aller(i, a, z, true);
+  b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+  choisis = Array.from($("revListe").querySelectorAll("[aria-pressed=true]"), x => x.dataset.rev.split(",").map(Number));   // dans l'ordre de la liste
+  majChoix();
+};
+parId("revGo").onclick = () => {
+  if (!choisis.length) return;
+  file = choisis.length > 1 ? choisis : null; rang = 0;
+  const [i, a, z] = choisis[0];
+  $("dlgRev").close(); aller(i, a, z, true);
 };
 parId("bilanOui").onclick = () => noterBilan(true);
 parId("bilanNon").onclick = () => noterBilan(false);
