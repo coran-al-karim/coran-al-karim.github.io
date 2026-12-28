@@ -16,7 +16,7 @@
 <link rel="canonical" href="https://coran-al-karim.github.io/">
 <link rel="preload" href="titres.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="texte-ar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="design.css?v=33">
+<link rel="stylesheet" href="design.css?v=34">
 </head>
 <body>
 <div id="accueil">
@@ -57,9 +57,12 @@
     <section class="prog" aria-labelledby="progT">
       <h2 id="progT" data-t="Ma progression">تقدّمي في الحفظ</h2>
       <div id="progJauges"></div>
+      <h3 data-t="Réviser">مراجعة</h3>
+      <p class="note" id="progReste"></p>
+      <button class="plein-or" id="progTout" data-t="Tout réviser">راجع كل ما تحفظه</button>
+      <button class="contour" id="progRev" data-t="Choisir quoi réviser">اختر ما تراجعه</button>
       <h3 data-t="Objectifs à atteindre">أهداف الحفظ</h3>
       <ul class="lignes" id="progListe"></ul>
-      <button class="plein-or" id="progRev" data-t="Réviser">مراجعة</button>
       <button class="contour" id="progAjout" data-t="Ajouter ce que je connais">أضف ما تحفظه</button>
     </section>
     <div class="cherche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><input id="search" type="search" placeholder="اسم السورة أو رقمها" data-p="Nom ou numéro de sourate" aria-label="Rechercher une sourate" autocomplete="off"></div>
@@ -73,6 +76,10 @@
   <footer class="pied">
     <p id="credit"></p>
   </footer>
+  <nav class="onglets" id="onglets">
+    <button data-onglet="sourates" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg><span data-t="Sourates">السور</span></button>
+    <button data-onglet="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg><span data-t="Ma progression">تقدّمي في الحفظ</span><b class="pastille" id="pastille" hidden></b></button>
+  </nav>
 </div>
 
 <section class="np" id="np" hidden>
@@ -206,6 +213,7 @@
   <div class="feuille-tete"><h2 id="dlgBilanT">Révision terminée</h2><button data-fermer>Fermer</button></div>
   <section>
     <h3 id="bilanNom"></h3>
+    <p class="note" id="bilanRang"></p>
     <button class="plein-or" id="bilanOui">Je le connais bien</button>
     <button class="contour large" id="bilanNon">À retravailler</button>
     <p class="note">« À retravailler » remet le passage dans vos objectifs.</p>
@@ -247,9 +255,9 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="auto"></audio>
 
-<script src="langue.js?v=35"></script>
+<script src="langue.js?v=36"></script>
 <script src="sourates.js?v=30"></script>
-<script src="progression.js?v=2"></script>
-<script src="accueil.js?v=36"></script>
+<script src="progression.js?v=3"></script>
+<script src="accueil.js?v=37"></script>
 </body>
 </html>

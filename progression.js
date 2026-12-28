@@ -73,6 +73,10 @@ function afficherProgression() {
   const total = NB_VERSETS.reduce((x, y) => x + y, 0);
   const jauge = (nom, n, sur) => `<div class="jauge"><span>${T(nom)}</span><span>${T("{0} sur {1} versets", n, sur)}</span><i><b style="width:${n ? Math.max(1.5, n / sur * 100) : 0}%"></b></i></div>`;
   $("progJauges").innerHTML = jauge("Juz ‘Amma", amma, totalAmma) + jauge("Tout le Coran", tout, total);
+  const connus = aReviser(), reste = resteDuJour(connus).length;
+  $("progReste").textContent = !connus.length ? T("Ajoutez d’abord ce que vous connaissez.") : reste ? T("À réviser aujourd’hui : {0}", reste) : T("Tout est révisé aujourd’hui, bravo");
+  $("progTout").disabled = $("progRev").disabled = !connus.length;
+  $("pastille").textContent = numero(p.obj.length); $("pastille").hidden = !p.obj.length;
   $("progListe").innerHTML = p.obj.map(([i, a, b], k) => `<li><button class="obj" data-go="${k}"><b>${nomSourate(i)}</b><span>${nomPassage(i, a, b)}</span></button>` +
     `<button class="obj-ok" data-ok="${k}">${T("Je le connais")}</button><button class="obj-non" data-non="${k}" aria-label="${T("Retirer cet objectif")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`).join("") ||
     `<li class="vide">${T("Ouvrez le lien envoyé par votre professeur : le passage s’ajoute ici.")}</li>`;
@@ -150,10 +154,24 @@ function dernierJour(j) {
   const n = jour() - j;
   return n <= 0 ? T("Révisé aujourd’hui") : n === 1 ? T("Révisé hier") : T("Révisé il y a {0} jours", n);
 }
-function ouvrirReviser() {
+// Tout ce qui est connu, le plus ancien d'abord : [sourate, premier, dernier, jour]
+function aReviser() {
   const p = progression(), l = [];
   for (const i in p.su) for (const [a, b] of p.su[i]) l.push([+i, a, b, p.rev[i + "-" + a]]);
-  l.sort((x, y) => (x[3] || 0) - (y[3] || 0) || y[0] - x[0] || x[1] - y[1]);
+  return l.sort((x, y) => (x[3] || 0) - (y[3] || 0) || y[0] - x[0] || x[1] - y[1]);
+}
+const resteDuJour = l => l.filter(x => x[3] !== jour());
+let file = null, rang = 0;   // « Tout réviser » : les passages à enchaîner
+const titreRevision = nom => file ? T("Révision {0} sur {1} : {2}", rang + 1, file.length, nom) : T("Révision : {0}", nom);
+function toutReviser() {
+  const l = aReviser(), r = resteDuJour(l);
+  if (!l.length) return;
+  file = r.length ? r : l; rang = 0;   // déjà tout révisé aujourd'hui : on recommence
+  aller(file[0][0], file[0][1], file[0][2], true);
+}
+function ouvrirReviser() {
+  file = null;
+  const l = aReviser();
   $("revListe").innerHTML = l.map(([i, a, b, j]) => `<li><button class="obj" data-rev="${i},${a},${b}"><b>${nomSourate(i)}</b><span>${nomPassage(i, a, b)}</span></button><span class="quand">${dernierJour(j)}</span></li>`).join("") ||
     `<li class="vide">${T("Ajoutez d’abord ce que vous connaissez.")}</li>`;
   $("dlgRev").showModal(); $("dlgRev").scrollTop = 0;
@@ -168,6 +186,8 @@ let bilan = null;
 function bilanRevision(i, a, b) {
   bilan = [i, a, b];
   $("bilanNom").textContent = nomSourate(i) + (enArabe() ? "، " : ", ") + nomPassage(i, a, b);
+  const reste = file ? file.length - rang - 1 : 0;
+  $("bilanRang").textContent = reste ? T("Il en reste : {0}", reste) : "";
   $("dlgBilan").showModal();
 }
 function noterBilan(bien) {
@@ -176,7 +196,8 @@ function noterBilan(bien) {
   else { noterSavoir(p, i, a, b, false); ajouterObjectif(p, bilan); }
   $("dlgBilan").close();
   garderProgression(p, bien ? "Révision notée" : "Ajouté à vos objectifs");
-  ouvrirReviser();   // la suivante
+  if (file && ++rang < file.length) return lancerRevision(file[rang][0], file[rang][1], file[rang][2]);
+  ouvrirReviser();
 }
 {
   const e = id => document.getElementById(id);
@@ -193,6 +214,7 @@ function noterBilan(bien) {
     const l = b.parentNode; l.innerHTML = ligneSu(progression(), i); l.lastChild.focus();
   };
   e("progRev").onclick = ouvrirReviser;
+  e("progTout").onclick = toutReviser;
   e("revListe").onclick = ev => {
     const b = ev.target.closest("[data-rev]"); if (!b) return;
     const [i, a, z] = b.dataset.rev.split(",").map(Number);
@@ -201,3 +223,23 @@ function noterBilan(bien) {
   e("bilanOui").onclick = () => noterBilan(true);
   e("bilanNon").onclick = () => noterBilan(false);
 }
+
+/* ---------- Deux pages : les sourates, et la progression ---------- */
+let hauteurListe = 0;
+function montrerOnglet(prog) {
+  const c = document.getElementById("accueil").classList;
+  if (c.contains("vue-prog") === prog) return;
+  if (prog) hauteurListe = pageYOffset;
+  if (prog) c.add("vue-prog"); else c.remove("vue-prog");
+  for (const b of document.querySelectorAll("[data-onglet]")) if ((b.dataset.onglet === "prog") === prog) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  scrollTo(0, prog ? 0 : hauteurListe);
+}
+const surProg = () => !!(history.state && history.state.prog);
+document.getElementById("onglets").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.onglet === "prog") { if (!surProg()) history.pushState({ prog: 1 }, ""); montrerOnglet(true); }
+  else if (surProg()) history.back(); else montrerOnglet(false);
+};
+// Bouton retour du téléphone : de la progression vers les sourates
+addEventListener("popstate", () => { if (!(history.state && history.state.np) && !/^#\d/.test(location.hash)) montrerOnglet(surProg()); });
+if (surProg() && !/^#\d/.test(location.hash)) montrerOnglet(true);

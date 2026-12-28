@@ -490,7 +490,7 @@ function etat() {
   if (!audio.paused || !audio.seeking) suivrePage();
 }
 function texteRepetition(s) {
-  if (s.rev) return T("Révision : {0}", nomPassage(idx, Math.max(0, s.a), s.b));
+  if (s.rev) return titreRevision(nomPassage(idx, Math.max(0, s.a), s.b));
   const quoi = s.a === premier() && s.b === versets().length - 1 ? T("Toute la sourate") : s.a === s.b ? T("Verset {0}", s.a + 1) : T("Versets {0} à {1}", s.a + 1, s.b + 1);
   return s.rp !== Infinity ? T("{0}, {1} sur {2}", quoi, s.np + 1, s.rp) : s.np ? T("{0}, {1}e fois", quoi, s.np + 1) : T("{0}, 1re fois", quoi);
 }

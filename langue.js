@@ -95,6 +95,13 @@ const AR = {
   "Répétition terminée": "انتهى التكرار",
   "Répétition arrêtée": "توقّف التكرار",
   // Progression
+  "Sourates": "السور",
+  "Tout réviser": "راجع كل ما تحفظه",
+  "Choisir quoi réviser": "اختر ما تراجعه",
+  "À réviser aujourd’hui : {0}": "المتبقي للمراجعة اليوم: {0}",
+  "Tout est révisé aujourd’hui, bravo": "راجعت اليوم كل ما تحفظه، أحسنت",
+  "Révision {0} sur {1} : {2}": "مراجعة {0} من {1}: {2}",
+  "Il en reste : {0}": "المتبقي: {0}",
   "Ce que je connais": "ما أحفظه",
   "Touchez + à côté des sourates que vous connaissez. Touchez le nom pour choisir seulement quelques versets.": "المس + بجانب السور التي تحفظها. المس اسم السورة لاختيار بعض الآيات فقط.",
   "Sourate apprise": "سورة محفوظة",
