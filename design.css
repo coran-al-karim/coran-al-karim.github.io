@@ -93,7 +93,7 @@ h1{font:600 2.7rem/1.1 var(--titre);margin:6px 0 12px;color:#fff6e0}
 .stats div+div{border-inline-start:1px solid var(--vert3)}
 .stats b{display:block;font-size:2rem;line-height:1.2;font-variant-numeric:lining-nums}
 .stats span{font-size:.97rem;color:#d6e4dc}
-#progPlusTard{margin-top:16px}
+#progEnCours:not([hidden])+#progPlusTard{margin-top:16px}
 .avec-lecture{display:flex;align-items:center}
 .avec-lecture i{flex:none;width:42px;height:42px;border-radius:50%;background:var(--or);color:var(--vert);display:grid;place-items:center;margin-inline-end:10px}
 .avec-lecture svg{fill:currentColor;width:20px;height:20px}
@@ -110,6 +110,7 @@ h1{font:600 2.7rem/1.1 var(--titre);margin:6px 0 12px;color:#fff6e0}
   .prog{max-width:1040px!important}
   .vue-prog .prog{display:grid;grid-template-columns:1fr 1fr;grid-gap:14px;gap:14px;align-items:start}
   .resume{grid-column:1/-1;margin-bottom:0}
+  .prog>[hidden]+.carte{grid-column:1/-1}
 }
 .carte .titre-grille{margin:12px 0 0;font-size:1rem}
 @media (max-width:359px){

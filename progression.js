@@ -115,7 +115,9 @@ function afficherProgression() {
   $("pastille").textContent = numero(p.obj.length); $("pastille").hidden = !p.obj.length;
   if (ongletVu !== "prog") return;   // le reste est dessiné quand la page s'ouvre
   const cours = p.obj.filter(o => o[3]), plusTard = p.obj.filter(o => !o[3]);
-  $("progCours").innerHTML = cours.map(o => ligneObjectif(p, o)).join("") || `<li class="vide">${T("Ouvrez le lien envoyé par votre professeur : le passage s’ajoute ici.")}</li>`;
+  $("progCours").innerHTML = cours.map(o => ligneObjectif(p, o)).join("");
+  $("progEnCours").hidden = !cours.length;
+  $("progApprendre").hidden = !p.obj.length;   // rien à apprendre : la partie n'apparaît pas
   $("progListe").innerHTML = plusTard.map(o => ligneObjectif(p, o)).join("");
   $("progPlusTard").hidden = !plusTard.length;
 
@@ -133,6 +135,7 @@ function afficherProgression() {
 
   const connus = aReviser(), reste = resteDuJour(connus).length;
   $("progRevision").hidden = !connus.length;
+  $("progAFaire").hidden = !connus.length && !p.obj.length;
   $("progReste").textContent = reste ? T("À réviser aujourd’hui : {0}", reste) : T("Tout est révisé aujourd’hui, bravo");
   $("progFait").style.width = connus.length ? (connus.length - reste) / connus.length * 100 + "%" : 0;
 }

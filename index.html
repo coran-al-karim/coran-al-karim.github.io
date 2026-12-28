@@ -16,7 +16,7 @@
 <link rel="canonical" href="https://coran-al-karim.github.io/">
 <link rel="preload" href="titres.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="texte-ar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="design.css?v=36">
+<link rel="stylesheet" href="design.css?v=37">
 </head>
 <body>
 <div id="accueil">
@@ -55,10 +55,12 @@
         <h2 id="progT">Ma progression</h2>
         <div class="stats" id="progStats"></div>
       </section>
-      <div>
-        <section class="carte">
-          <h3>En cours d’apprentissage</h3>
-          <ul class="lignes" id="progCours"></ul>
+      <div id="progAFaire" hidden>
+        <section class="carte" id="progApprendre" hidden>
+          <div id="progEnCours" hidden>
+            <h3>En cours d’apprentissage</h3>
+            <ul class="lignes" id="progCours"></ul>
+          </div>
           <div id="progPlusTard" hidden>
             <h3>Objectifs à atteindre</h3>
             <ul class="lignes" id="progListe"></ul>
@@ -297,7 +299,7 @@
 
 <script src="langue.js?v=39"></script>
 <script src="sourates.js?v=30"></script>
-<script src="progression.js?v=6"></script>
+<script src="progression.js?v=7"></script>
 <script src="accueil.js?v=38"></script>
 </body>
 </html>
