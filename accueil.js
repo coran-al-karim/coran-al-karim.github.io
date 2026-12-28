@@ -55,16 +55,15 @@ const pageJuz = j => j === 0 ? 1 : j * 20 + (j === 6 || j === 10 ? 1 : 2);   // 
 function titreJuz(j) {
   const [s, v] = JUZ[j];
   return `<li class="tete-juz" id="juz${j}"><button data-n="${s - 1}" data-v="${v - 1}"><b>${nomJuz(j)}</b>` +
-    `<span>${v > 1 ? nomSourate(s - 1) + (enArabe() ? "، " : ", ") + T("Verset {0}", v) : ""}</span><em>${T("Page {0}", pageJuz(j))}</em></button></li>`;
+    `<span>${debutJuz(j)}</span><em>${T("Page {0}", pageJuz(j))}</em></button></li>`;
 }
 function liste() {
-  $("choixJuz").innerHTML = JUZ.map((_, j) => `<button data-va="${j}" aria-label="${nomJuz(j)}">${numero(j + 1)}</button>`).join("");
   const q = simple($("search").value).replace(/^سوره /, "");
   const p = progression();
-  let h = "", j = 0;
+  let h = "";
   sourates.forEach(([num, tr, fr, ar], i) => {
     // Titre de chaque juz avant la première sourate qui le suit, comme dans le mushaf
-    for (; !q && j < 30 && (JUZ[j][0] < num || JUZ[j][0] === num && JUZ[j][1] === 1); j++) h += titreJuz(j);
+    if (!q) h += juzAvant(i).map(titreJuz).join("");
     if (q && ![tr, fr, ar].some(x => simple(x).includes(q)) && String(num) !== q) return;
     const nb = T("{0} versets", NB_VERSETS[i]), su = nbSus(p, i) / NB_VERSETS[i];
     h += `<li><button class="item${i === idx ? " joue" : ""}" data-n="${i}"><span class="num">${numero(num)}</span><span class="noms">` +
@@ -75,14 +74,6 @@ function liste() {
 }
 $("list").onclick = e => { const b = e.target.closest("button"); if (b) aller(+b.dataset.n, +b.dataset.v || 0); };
 $("search").oninput = liste;
-// Raccourcis de 1 à 30 : on descend jusqu'au juz choisi
-$("choixJuz").onclick = e => {
-  const b = e.target.closest("button"); if (!b) return;
-  if ($("search").value) { $("search").value = ""; liste(); }
-  const t = $("juz" + b.dataset.va);
-  scrollTo(0, t.getBoundingClientRect().top + pageYOffset - document.querySelector(".cherche").offsetHeight);
-  t.firstChild.focus({ preventScroll: true });
-};
 
 /* ---------- Installer le site comme une application ---------- */
 // Android et ordinateur : la vraie fenêtre d'installation, quand le navigateur la propose. Sinon, les explications.

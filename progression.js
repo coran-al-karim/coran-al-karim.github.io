@@ -97,6 +97,10 @@ const passagesJuz = JUZ.map(([s, ver], j) => {
   return l;
 });
 const nomJuz = j => T("Juz {0}", j + 1);
+// Dans une liste de sourates : les juz à annoncer juste avant la sourate i
+const juzAvant = i => JUZ.map((_, j) => j).filter(j => (JUZ[j][1] === 1 ? JUZ[j][0] - 1 : JUZ[j][0]) === i);
+// Un juz qui commence au milieu d'une sourate : « Al-Baqara, Verset 142 »
+const debutJuz = j => JUZ[j][1] === 1 ? "" : nomSourate(JUZ[j][0] - 1) + (enArabe() ? "، " : ", ") + T("Verset {0}", JUZ[j][1]);
 const compteJuz = (p, j) => passagesJuz[j].reduce(([n, t], [i, a, b]) => [n + nbSus(p, i, a, b), t + b - a + 1], [0, 0]);
 
 /* ---------- Page « Ma progression » ---------- */
@@ -188,8 +192,7 @@ parId("progGo").onclick = () => {
   if ($("dlgSu").hasAttribute("open")) remplirSu();
 };
 
-/* ---------- Tout le Coran, juz par juz, avec un + à côté de ce qu'on connaît ---------- */
-let juzOuvert = -1;   // -1 : la liste des 30 juz
+/* ---------- Tout le Coran en une liste, avec un + à côté de ce qu'on connaît ---------- */
 const CROIX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>', COCHE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 function ligneSu(p, [i, a, b]) {
   const n = nbSus(p, i, a, b), t = b - a + 1, cle = [i, a, b].join();
@@ -197,28 +200,24 @@ function ligneSu(p, [i, a, b]) {
   return `<button class="obj" data-detail="${cle}"><b>${numero(i + 1)}. ${nomSourate(i)}</b><span>${entiere(i, a, b) ? T("{0} versets", t) : nomPassage(i, a, b)}</span>${etat ? `<span class="etat">${etat}</span>` : ""}</button>` +
     `<button class="plus-su" data-plus="${cle}" aria-pressed="${n === t}" aria-label="${T("Je le connais")} : ${nomSourate(i)}">${n === t ? COCHE : CROIX}</button>`;
 }
-function ligneJuz(p, j) {
-  const [n, t] = compteJuz(p, j), l = passagesJuz[j], [i, a] = l[0], [z, , b] = l[l.length - 1];
-  const nom = (s, ver, bout) => nomSourate(s) + (ver === bout ? "" : " " + numero(ver + 1));
-  return `<li><button class="jauge" data-juz="${j}"><span><b>${nomJuz(j)}</b><em>${n === t ? T("Appris") : T("{0} sur {1} versets", n, t)}</em></span><small>${T("De {0} à {1}", nom(i, a, 0), nom(z, b, NB_VERSETS[z] - 1))}</small>` +
-    `<i><u style="width:${n ? Math.max(1.5, n / t * 100) : 0}%"></u></i>${FLECHE}</button></li>`;
+function titreJuzSu(p, j) {
+  const [n, t] = compteJuz(p, j), debut = debutJuz(j);
+  return `<li class="su-juz" id="suJuz${j}"><span><b>${nomJuz(j)}</b>${debut ? `<small>${debut}</small>` : ""}</span><em>${n === t ? T("Appris") : n ? T("Appris : {0} sur {1}", n, t) : ""}</em>` +
+    `<button class="plus-su" data-juz="${j}" aria-pressed="${n === t}" aria-label="${T("Je connais tout ce juz")} : ${nomJuz(j)}">${n === t ? COCHE : CROIX}</button></li>`;
 }
+// Une seule longue liste : les 114 sourates, avec un titre pour chaque juz
 function remplirSu() {
   const p = progression(), q = simple($("suCherche").value).replace(/^سوره /, "");
-  const dansJuz = !q && juzOuvert >= 0;
-  $("suTitre").hidden = $("suJuzTout").hidden = !dansJuz;
-  $("suAide").hidden = !q && !dansJuz;
-  if (dansJuz) {
-    $("suNom").textContent = nomJuz(juzOuvert);
-    const [n, t] = compteJuz(p, juzOuvert);
-    $("suJuzTout").textContent = T(n === t ? "Tout retirer" : "Je connais tout ce juz");
-  }
-  $("suListe").innerHTML = q ? sourates.map(([num, tr, fr, ar], i) => [tr, fr, ar].some(x => simple(x).includes(q)) || String(num) === q ? `<li>${ligneSu(p, [i, 0, NB_VERSETS[i] - 1])}</li>` : "").join("") || `<li class="vide">${T("Aucune sourate trouvée")}</li>`
-    : dansJuz ? passagesJuz[juzOuvert].map(x => `<li>${ligneSu(p, x)}</li>`).join("")
-    : JUZ.map((_, k) => ligneJuz(p, k)).join("");
+  $("suListe").innerHTML = sourates.map(([num, tr, fr, ar], i) => {
+    if (q && ![tr, fr, ar].some(x => simple(x).includes(q)) && String(num) !== q) return "";
+    return (q ? "" : juzAvant(i).map(j => titreJuzSu(p, j)).join("")) + `<li>${ligneSu(p, [i, 0, NB_VERSETS[i] - 1])}</li>`;
+  }).join("") || `<li class="vide">${T("Aucune sourate trouvée")}</li>`;
 }
-function allerJuz(j) { juzOuvert = j; $("suCherche").value = ""; remplirSu(); $("dlgSu").scrollTop = 0; }
-function ouvrirSu(j = -1) { allerJuz(j); $("dlgSu").showModal(); $("dlgSu").scrollTop = 0; }
+function ouvrirSu(j = -1) {   // j : on arrive directement à la hauteur de ce juz
+  const d = $("dlgSu");
+  $("suCherche").value = ""; remplirSu(); d.showModal(); d.scrollTop = 0;
+  if (j >= 0) d.scrollTop = $("suJuz" + j).getBoundingClientRect().top - d.getBoundingClientRect().top - d.querySelector(".feuille-tete").offsetHeight - 4;
+}
 function basculerSu(passages, oui) {
   const p = progression();
   for (const [i, a, b] of passages) noterSavoir(p, i, a, b, oui);
@@ -227,16 +226,15 @@ function basculerSu(passages, oui) {
 }
 parId("progAjout").onclick = () => ouvrirSu();
 parId("suCherche").oninput = remplirSu;
-parId("suRetour").onclick = () => allerJuz(-1);
-parId("suJuzTout").onclick = () => { const [n, t] = compteJuz(progression(), juzOuvert); basculerSu(passagesJuz[juzOuvert], n < t); remplirSu(); };
 parId("suListe").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.juz) return allerJuz(+b.dataset.juz);
-  const x = (b.dataset.detail || b.dataset.plus).split(",").map(Number);
-  if (b.dataset.detail) return ouvrirNote(...x);
-  basculerSu([x], !estSu(progression(), x));
-  remplirSu();
-  const n = document.querySelector(`[data-plus="${b.dataset.plus}"]`); if (n) n.focus();
+  const d = b.dataset;
+  if (d.detail) return ouvrirNote(...d.detail.split(",").map(Number));
+  const l = d.juz ? passagesJuz[d.juz] : [d.plus.split(",").map(Number)], p = progression();
+  basculerSu(l, !l.every(x => estSu(p, x)));
+  const y = $("dlgSu").scrollTop;
+  remplirSu(); $("dlgSu").scrollTop = y;
+  const n = $("suListe").querySelector(d.juz ? `[data-juz="${d.juz}"]` : `[data-plus="${d.plus}"]`); if (n) n.focus({ preventScroll: true });
 };
 
 /* ---------- Réviser : du plus ancien au plus récent ---------- */

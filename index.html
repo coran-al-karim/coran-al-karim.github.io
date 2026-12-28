@@ -16,7 +16,7 @@
 <link rel="canonical" href="https://coran-al-karim.github.io/">
 <link rel="preload" href="titres.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="texte-ar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="design.css?v=38">
+<link rel="stylesheet" href="design.css?v=39">
 </head>
 <body>
 <div id="accueil">
@@ -109,7 +109,6 @@
       </section>
     </div>
     <div class="cherche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><input id="search" type="search" placeholder="اسم السورة أو رقمها" data-p="Nom ou numéro de sourate" aria-label="Rechercher une sourate" autocomplete="off"></div>
-    <div class="choix-juz" id="choixJuz" role="group" aria-label="Les 30 juz"></div>
     <ul id="list"></ul>
     <noscript><p>Activez JavaScript pour écouter le Coran. فعّل جافاسكريبت للاستماع إلى القرآن.</p></noscript>
   </main>
@@ -235,10 +234,8 @@
   <div class="feuille-tete"><h2 id="dlgSuT">Ce que je connais</h2><button data-fermer>Fermer</button></div>
   <section>
     <input class="champ" id="suCherche" type="search" placeholder="Nom ou numéro de sourate" aria-label="Rechercher une sourate" autocomplete="off">
-    <div class="su-titre" id="suTitre"><button id="suRetour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Tous les juz</span></button><h3 id="suNom"></h3></div>
     <p class="note" id="suAide">Touchez + à côté des sourates que vous connaissez. Touchez le nom pour choisir seulement quelques versets.</p>
     <ul class="lignes" id="suListe"></ul>
-    <button class="contour large" id="suJuzTout"></button>
   </section>
 </dialog>
 <dialog class="feuille" id="dlgRev" aria-labelledby="dlgRevT">
@@ -297,7 +294,7 @@
 
 <script src="langue.js?v=39"></script>
 <script src="sourates.js?v=30"></script>
-<script src="progression.js?v=8"></script>
-<script src="accueil.js?v=39"></script>
+<script src="progression.js?v=9"></script>
+<script src="accueil.js?v=40"></script>
 </body>
 </html>
