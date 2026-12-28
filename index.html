@@ -16,7 +16,7 @@
 <link rel="canonical" href="https://coran-al-karim.github.io/">
 <link rel="preload" href="titres.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="texte-ar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="design.css?v=41">
+<link rel="stylesheet" href="design.css?v=42">
 </head>
 <body>
 <div id="accueil">
@@ -55,6 +55,11 @@
         <h2 id="progT">Ma progression</h2>
         <div class="stats" id="progStats"></div>
       </section>
+      <section class="carte">
+        <h3>Ce que je connais</h3>
+        <div id="progJauges"></div>
+        <button class="contour" id="progAjout">Ajouter ce que je connais</button>
+      </section>
       <div>
         <section class="carte" id="progApprendre" hidden>
           <div id="progEnCours" hidden>
@@ -74,11 +79,6 @@
           <button class="lien" id="progRev">Choisir quoi réviser</button>
         </section>
       </div>
-      <section class="carte">
-        <h3>Ce que je connais</h3>
-        <div id="progJauges"></div>
-        <button class="contour" id="progAjout">Ajouter ce que je connais</button>
-      </section>
     </div>
     <div class="appli">
       <section class="carte">
@@ -291,9 +291,9 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="auto"></audio>
 
-<script src="langue.js?v=40"></script>
+<script src="langue.js?v=41"></script>
 <script src="sourates.js?v=30"></script>
-<script src="progression.js?v=11"></script>
+<script src="progression.js?v=12"></script>
 <script src="accueil.js?v=41"></script>
 </body>
 </html>

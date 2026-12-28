@@ -84,6 +84,19 @@ function commencerObjectif(i, a, b) {
   o[3] = 1; garderProgression(p);
 }
 
+/* ---------- Les 60 hizb : [sourate, verset] où chacun commence. Deux hizb font un juz ---------- */
+const HIZB = [[1, 1], [2, 75], [2, 142], [2, 203], [2, 253], [3, 15], [3, 93], [3, 171], [4, 24], [4, 88], [4, 148], [5, 27], [5, 82], [6, 36], [6, 111],
+  [7, 1], [7, 88], [7, 171], [8, 41], [9, 34], [9, 93], [10, 26], [11, 6], [11, 84], [12, 53], [13, 19], [15, 1], [16, 51], [17, 1], [17, 99],
+  [18, 75], [20, 1], [21, 1], [22, 1], [23, 1], [24, 21], [25, 21], [26, 111], [27, 56], [28, 51], [29, 46], [31, 22], [33, 31], [34, 24], [36, 28],
+  [37, 145], [39, 32], [40, 41], [41, 47], [43, 24], [46, 1], [48, 18], [51, 31], [55, 1], [58, 1], [62, 1], [67, 1], [72, 1], [78, 1], [87, 1]];
+const DEBUTS = []; NB_VERSETS.reduce((x, n, i) => { DEBUTS[i] = x; return x + n; }, 0);   // rang du premier verset de chaque sourate
+function hizbSus(p) {   // un vrai/faux par hizb : tous ses versets sont-ils appris ?
+  const t = [];
+  NB_VERSETS.forEach((n, i) => { for (const x of savoir(p, i)) t.push(x); });
+  const bornes = HIZB.map(([s, v]) => DEBUTS[s - 1] + v - 1).concat(t.length);
+  return HIZB.map((_, h) => t.slice(bornes[h], bornes[h + 1]).every(Boolean));
+}
+
 /* ---------- Page « Ma progression » ---------- */
 const entiere = (i, a, b) => a === 0 && b === NB_VERSETS[i] - 1;
 const nomPassage = (i, a, b) => T(entiere(i, a, b) ? "Toute la sourate" : a === b ? "Verset {0}" : "Versets {0} à {1}", a + 1, b + 1);
@@ -108,7 +121,8 @@ function afficherProgression() {
 
   const tout = NB_VERSETS.reduce((x, n, i) => x + nbSus(p, i), 0), total = NB_VERSETS.reduce((x, n) => x + n, 0);
   const nbSourates = NB_VERSETS.filter((n, i) => nbSus(p, i) === n).length;
-  $("progStats").innerHTML = !tout ? `<div><span>${T("Ajoutez d’abord ce que vous connaissez.")}</span></div>` : [["Versets", tout], ["Sourates", nbSourates]].map(([nom, n]) => `<div><b>${numero(n)}</b><span>${T(nom)}</span></div>`).join("");
+  const hizb = hizbSus(p), nbHizb = hizb.filter(Boolean).length, nbJuz = hizb.filter((x, h) => h % 2 && x && hizb[h - 1]).length;
+  $("progStats").innerHTML = !tout ? `<div><span>${T("Ajoutez d’abord ce que vous connaissez.")}</span></div>` : [["Versets", tout], ["Sourates", nbSourates], ["Hizb", nbHizb], ["Juz", nbJuz]].map(([nom, n]) => `<div><b>${numero(n)}</b><span>${T(nom)}</span></div>`).join("");
   $("progJauges").innerHTML = jauge(T("Tout le Coran"), tout, total);
   $("progAjout").className = tout ? "contour" : "plein-or";
 
