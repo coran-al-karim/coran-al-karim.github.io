@@ -9,7 +9,7 @@ if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) {
   for (const d of document.querySelectorAll("dialog")) {
     d.classList.add("simulee");
     d.showModal = () => { d.setAttribute("open", ""); fond.hidden = false; fond.onclick = d.close; };
-    d.close = () => { d.removeAttribute("open"); fond.hidden = true; };
+    d.close = () => { d.removeAttribute("open"); fond.hidden = !document.querySelector("dialog[open]"); };
   }
 }
 for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", e => {
@@ -27,7 +27,7 @@ function progression() {
   const bon = (i, a, b) => i >= 0 && i < 114 && a >= 0 && a <= b && b < NB_VERSETS[i];
   const su = {};
   for (const i in p.su || {}) if (Array.isArray(p.su[i])) su[i] = p.su[i].filter(x => Array.isArray(x) && bon(+i, x[0], x[1]));
-  return { su, obj: (Array.isArray(p.obj) ? p.obj : []).filter(x => Array.isArray(x) && bon(x[0], x[1], x[2])) };
+  return { su, rev: p.rev && typeof p.rev === "object" ? p.rev : {}, obj: (Array.isArray(p.obj) ? p.obj : []).filter(x => Array.isArray(x) && bon(x[0], x[1], x[2])) };
 }
 function savoir(p, i) {   // un vrai/faux par verset
   const t = new Array(NB_VERSETS[i]).fill(false);
@@ -95,7 +95,7 @@ function majNote() {
   for (const b of document.querySelectorAll("[data-etat]")) b.setAttribute("aria-pressed", b.dataset.etat === note.etat);
   $("progChamps").hidden = !note.partie;
   const l = progression().su[$("progS").value] || [];
-  $("progEtat").textContent = l.length ? T("Versets appris : {0}", l.map(([a, b]) => a === b ? T("{0}", a + 1) : T("{0} à {1}", a + 1, b + 1)).join(enArabe() ? "، " : ", ")) : T("Rien n’est noté pour cette sourate");
+  $("progEtat").textContent = l.length ? T("Versets appris : {0}", versetsSus(l)) : T("Rien n’est noté pour cette sourate");
 }
 function versetsNote(a = 0, b) {
   const n = NB_VERSETS[$("progS").value], o = Array.from({ length: n }, (_, k) => `<option value="${k}">${numero(k + 1)}</option>`).join("");
@@ -115,7 +115,6 @@ function ouvrirNote(i = 0, a, b) {
   e("progS").onchange = () => { versetsNote(); majNote(); };
   for (const b of document.querySelectorAll("[data-etendue]")) b.onclick = () => { note.partie = b.dataset.etendue === "partie"; majNote(); };
   for (const b of document.querySelectorAll("[data-etat]")) b.onclick = () => { note.etat = b.dataset.etat; majNote(); };
-  e("progAjout").onclick = () => ouvrirNote();
   e("progGo").onclick = () => {
     const p = progression(), i = +$("progS").value, a = note.partie ? +$("progDe").value : 0, b = note.partie ? +$("progA").value : NB_VERSETS[i] - 1;
     noterSavoir(p, i, a, b, note.etat === "su");
@@ -123,5 +122,82 @@ function ouvrirNote(i = 0, a, b) {
     else p.obj = p.obj.filter(x => note.etat === "su" ? !estSu(p, x) : !(x[0] === i && x[1] >= a && x[2] <= b));
     e("dlgProg").close();
     garderProgression(p, note.etat === "obj" ? "Ajouté à vos objectifs" : "Progression mise à jour");
+    if (e("dlgSu").open || e("dlgSu").hasAttribute("open")) remplirSu();
   };
+}
+
+/* ---------- Toutes les sourates, avec un + à côté de celles qu'on connaît ---------- */
+let listeSu = "tout";
+const CROIX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>', COCHE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
+const versetsSus = l => l.map(([a, b]) => a === b ? T("{0}", a + 1) : T("{0} à {1}", a + 1, b + 1)).join(enArabe() ? "، " : ", ");
+function ligneSu(p, i) {
+  const n = nbSus(p, i), tout = n === NB_VERSETS[i];
+  return `<button class="obj" data-detail="${i}"><b>${numero(i + 1)}. ${nomSourate(i)}</b><span>${tout ? T("Sourate apprise") : n ? T("Versets appris : {0}", versetsSus(p.su[i])) : T("{0} versets", NB_VERSETS[i])}</span></button>` +
+    `<button class="plus-su" data-plus="${i}" aria-pressed="${tout}" aria-label="${T("Je le connais")} : ${nomSourate(i)}">${tout ? COCHE : CROIX}</button>`;
+}
+function remplirSu() {
+  const p = progression(), q = simple($("suCherche").value).replace(/^سوره /, "");
+  for (const b of document.querySelectorAll("[data-liste]")) b.setAttribute("aria-pressed", b.dataset.liste === listeSu);
+  $("suListe").innerHTML = sourates.map(([num, tr, fr, ar], i) =>
+    (listeSu === "amma" && num < 78) || (q && ![tr, fr, ar].some(x => simple(x).includes(q)) && String(num) !== q) ? "" : `<li>${ligneSu(p, i)}</li>`).join("") || `<li class="vide">${T("Aucune sourate trouvée")}</li>`;
+}
+
+/* ---------- Réviser : du plus ancien au plus récent ---------- */
+// p.rev["sourate-premier verset"] = jour de la dernière révision
+const jour = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+function dernierJour(j) {
+  if (j === undefined) return T("Jamais révisé");
+  const n = jour() - j;
+  return n <= 0 ? T("Révisé aujourd’hui") : n === 1 ? T("Révisé hier") : T("Révisé il y a {0} jours", n);
+}
+function ouvrirReviser() {
+  const p = progression(), l = [];
+  for (const i in p.su) for (const [a, b] of p.su[i]) l.push([+i, a, b, p.rev[i + "-" + a]]);
+  l.sort((x, y) => (x[3] || 0) - (y[3] || 0) || y[0] - x[0] || x[1] - y[1]);
+  $("revListe").innerHTML = l.map(([i, a, b, j]) => `<li><button class="obj" data-rev="${i},${a},${b}"><b>${nomSourate(i)}</b><span>${nomPassage(i, a, b)}</span></button><span class="quand">${dernierJour(j)}</span></li>`).join("") ||
+    `<li class="vide">${T("Ajoutez d’abord ce que vous connaissez.")}</li>`;
+  $("dlgRev").showModal(); $("dlgRev").scrollTop = 0;
+}
+// Texte caché, en pause : l'élève récite, puis touche lecture ; chaque verset apparaît une fois lu
+function lancerRevision(i, a, b) {
+  ouvrir(i, false);
+  demarrerSeance(a === 0 ? premier() : a, b, { rv: 1, pause: 0, rev: true }, false);
+  message(T("Récitez de mémoire, puis touchez lecture pour vérifier."));
+}
+let bilan = null;
+function bilanRevision(i, a, b) {
+  bilan = [i, a, b];
+  $("bilanNom").textContent = nomSourate(i) + (enArabe() ? "، " : ", ") + nomPassage(i, a, b);
+  $("dlgBilan").showModal();
+}
+function noterBilan(bien) {
+  const p = progression(), [i, a, b] = bilan;
+  if (bien) p.rev[i + "-" + a] = jour();
+  else { noterSavoir(p, i, a, b, false); ajouterObjectif(p, bilan); }
+  $("dlgBilan").close();
+  garderProgression(p, bien ? "Révision notée" : "Ajouté à vos objectifs");
+  ouvrirReviser();   // la suivante
+}
+{
+  const e = id => document.getElementById(id);
+  e("progAjout").onclick = () => { e("suCherche").value = ""; remplirSu(); e("dlgSu").showModal(); e("dlgSu").scrollTop = 0; };
+  e("suCherche").oninput = remplirSu;
+  for (const b of document.querySelectorAll("[data-liste]")) b.onclick = () => { listeSu = b.dataset.liste; remplirSu(); };
+  e("suListe").onclick = ev => {
+    const b = ev.target.closest("button"); if (!b) return;
+    if (b.dataset.detail) return ouvrirNote(+b.dataset.detail);
+    const p = progression(), i = +b.dataset.plus, oui = nbSus(p, i) < NB_VERSETS[i];
+    noterSavoir(p, i, 0, NB_VERSETS[i] - 1, oui);
+    if (oui) p.obj = p.obj.filter(x => !estSu(p, x));
+    garderProgression(p, "Progression mise à jour");
+    const l = b.parentNode; l.innerHTML = ligneSu(progression(), i); l.lastChild.focus();
+  };
+  e("progRev").onclick = ouvrirReviser;
+  e("revListe").onclick = ev => {
+    const b = ev.target.closest("[data-rev]"); if (!b) return;
+    const [i, a, z] = b.dataset.rev.split(",").map(Number);
+    e("dlgRev").close(); aller(i, a, z, true);
+  };
+  e("bilanOui").onclick = () => noterBilan(true);
+  e("bilanNon").onclick = () => noterBilan(false);
 }

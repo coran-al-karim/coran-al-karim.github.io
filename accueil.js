@@ -10,7 +10,7 @@ let filtre = "tout";
 const nomSourate = i => sourates[i][enArabe() ? 3 : 1];
 
 /* ---------- Le lecteur, chargé une seule fois ---------- */
-const MOTEUR = ["quran.js", "audios.js?v=30", "mushaf.js?v=11", "tajwid.js?v=12", "app.js?v=32", "outils.js?v=34"];
+const MOTEUR = ["quran.js", "audios.js?v=30", "mushaf.js?v=11", "tajwid.js?v=12", "app.js?v=33", "outils.js?v=34"];
 let moteur = "absent", demande = null;   // "absent", "charge", "pret" ou "echec"
 function chargerMoteur() {
   if (moteur !== "absent") return;
@@ -41,11 +41,12 @@ function annoncer(m) {
   $("toast").textContent = m; $("toast").classList.add("show");
   clearTimeout(annoncer.t); annoncer.t = setTimeout(() => $("toast").classList.remove("show"), 4000);
 }
-function aller(i, verset = 0, fin) {   // fin : passage à apprendre, en boucle
+function aller(i, verset = 0, fin, revision) {   // fin : passage à apprendre en boucle, ou à réviser
+  if (moteur === "pret" && revision) return lancerRevision(i, verset, fin);
   if (moteur === "pret" && fin !== undefined) return ouvrirLien({ i, a: verset, b: fin }, true);
   if (moteur === "pret") { ouvrir(i); if (verset > 0) allerVerset(verset); return; }
   if (moteur === "echec") return location.reload();
-  demande = [i, verset, fin]; attendre(true); chargerMoteur();
+  demande = [i, verset, fin, revision]; attendre(true); chargerMoteur();
 }
 
 /* ---------- Liste des sourates ---------- */

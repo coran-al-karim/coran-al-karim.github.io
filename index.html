@@ -16,7 +16,7 @@
 <link rel="canonical" href="https://coran-al-karim.github.io/">
 <link rel="preload" href="titres.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="texte-ar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="design.css?v=32">
+<link rel="stylesheet" href="design.css?v=33">
 </head>
 <body>
 <div id="accueil">
@@ -58,7 +58,8 @@
       <h2 id="progT" data-t="Ma progression">تقدّمي في الحفظ</h2>
       <div id="progJauges"></div>
       <h3 data-t="Objectifs à atteindre">أهداف الحفظ</h3>
-      <ul id="progListe"></ul>
+      <ul class="lignes" id="progListe"></ul>
+      <button class="plein-or" id="progRev" data-t="Réviser">مراجعة</button>
       <button class="contour" id="progAjout" data-t="Ajouter ce que je connais">أضف ما تحفظه</button>
     </section>
     <div class="cherche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><input id="search" type="search" placeholder="اسم السورة أو رقمها" data-p="Nom ou numéro de sourate" aria-label="Rechercher une sourate" autocomplete="off"></div>
@@ -181,6 +182,36 @@
   </section>
 </dialog>
 
+<dialog class="feuille" id="dlgSu" aria-labelledby="dlgSuT">
+  <div class="feuille-tete"><h2 id="dlgSuT">Ce que je connais</h2><button data-fermer>Fermer</button></div>
+  <section>
+    <p class="note">Touchez + à côté des sourates que vous connaissez. Touchez le nom pour choisir seulement quelques versets.</p>
+    <div class="segments" role="group" aria-label="Filtrer les sourates">
+      <button data-liste="tout">Toutes</button><button data-liste="amma">Juz ‘Amma</button>
+    </div>
+    <input class="champ" id="suCherche" type="search" placeholder="Nom ou numéro de sourate" aria-label="Rechercher une sourate" autocomplete="off">
+    <ul class="lignes" id="suListe"></ul>
+  </section>
+</dialog>
+
+<dialog class="feuille" id="dlgRev" aria-labelledby="dlgRevT">
+  <div class="feuille-tete"><h2 id="dlgRevT">Réviser</h2><button data-fermer>Fermer</button></div>
+  <section>
+    <p class="note">Le texte est caché : récitez de mémoire, puis écoutez pour vérifier. Ce qui n’a pas été révisé depuis longtemps est en premier.</p>
+    <ul class="lignes" id="revListe"></ul>
+  </section>
+</dialog>
+
+<dialog class="feuille" id="dlgBilan" aria-labelledby="dlgBilanT">
+  <div class="feuille-tete"><h2 id="dlgBilanT">Révision terminée</h2><button data-fermer>Fermer</button></div>
+  <section>
+    <h3 id="bilanNom"></h3>
+    <button class="plein-or" id="bilanOui">Je le connais bien</button>
+    <button class="contour large" id="bilanNon">À retravailler</button>
+    <p class="note">« À retravailler » remet le passage dans vos objectifs.</p>
+  </section>
+</dialog>
+
 <dialog class="feuille" id="dlgProg" aria-labelledby="dlgProgT">
   <div class="feuille-tete"><h2 id="dlgProgT">Ma progression</h2><button data-fermer>Fermer</button></div>
   <section>
@@ -216,9 +247,9 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="auto"></audio>
 
-<script src="langue.js?v=34"></script>
+<script src="langue.js?v=35"></script>
 <script src="sourates.js?v=30"></script>
-<script src="progression.js?v=1"></script>
-<script src="accueil.js?v=35"></script>
+<script src="progression.js?v=2"></script>
+<script src="accueil.js?v=36"></script>
 </body>
 </html>

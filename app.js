@@ -343,7 +343,7 @@ function lire() {
 function allerVerset(i, jouer = true) {
   if (!cale()) return;
   i = Math.max(premier(), Math.min(i, versets().length - 1));
-  if (seance) { if (i < seance.a || i > seance.b) seance = null; else seance.nv = 0; }
+  if (seance) { if (i < seance.a || i > seance.b) arreterSeance(); else seance.nv = 0; }
   placer(i, jouer);
 }
 function placer(i, jouer = true) {
@@ -363,10 +363,11 @@ audio.addEventListener("loadedmetadata", () => {
 /* ---------- Apprendre un passage : versets a à b, chacun rv fois, le tout rp fois (0 = sans fin) ---------- */
 function demarrerSeance(a, b, r, jouer = true) {
   // « 1 fois » : récité, puis répété encore une fois
-  seance = { a, b, rv: r.rv, rp: r.rp === 1 ? 2 : r.rp || Infinity, pause: r.pause, nv: 0, np: 0 };
+  seance = { a, b, rv: r.rv, rp: r.rev ? 1 : r.rp === 1 ? 2 : r.rp || Infinity, pause: r.pause, nv: 0, np: 0, rev: !!r.rev };
+  if (r.rev) cacherTexte(true);   // révision : récité de mémoire, une seule fois
   placer(a, jouer);
 }
-function arreterSeance() { annulerAttente(); seance = null; etat(); }
+function arreterSeance() { annulerAttente(); if (seance && seance.rev) cacherTexte(false); seance = null; etat(); }
 function annulerAttente() { if (attente) { clearTimeout(attente.timer); attente = null; libererEcran(); } }
 function finVerset() {
   const s = seance;
@@ -392,6 +393,7 @@ function finVerset() {
 }
 // Répétition finie : la sourate continue toute seule après le passage
 function finSeance() {
+  if (seance.rev) { const s = seance; audio.pause(); arreterSeance(); return bilanRevision(idx, Math.max(0, s.a), s.b); }
   seance = null; aSuivre = true;
   toast(T("Répétition terminée"), 3000);
   if (v < versets().length - 1) {
@@ -488,6 +490,7 @@ function etat() {
   if (!audio.paused || !audio.seeking) suivrePage();
 }
 function texteRepetition(s) {
+  if (s.rev) return T("Révision : {0}", nomPassage(idx, Math.max(0, s.a), s.b));
   const quoi = s.a === premier() && s.b === versets().length - 1 ? T("Toute la sourate") : s.a === s.b ? T("Verset {0}", s.a + 1) : T("Versets {0} à {1}", s.a + 1, s.b + 1);
   return s.rp !== Infinity ? T("{0}, {1} sur {2}", quoi, s.np + 1, s.rp) : s.np ? T("{0}, {1}e fois", quoi, s.np + 1) : T("{0}, 1re fois", quoi);
 }
