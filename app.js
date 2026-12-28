@@ -259,9 +259,8 @@ function pageLue() {
   return l[l.length - 1][0];
 }
 function montrerPage(p, anime = true) {
-  page = Math.max(0, Math.min(p, nbPages - 1));
-  $("pgSuiv").disabled = page >= nbPages - 1;
-  $("pgPrec").disabled = page <= 0;
+  page = enMushaf() ? Math.max(1 - pageDe[idx][0], Math.min(p, 604 - pageDe[idx][0])) : Math.max(0, Math.min(p, nbPages - 1));
+  boutonsPage();
   if (enMushaf()) {
     const n = pageDe[idx][0] + page;
     $("pages").style.visibility = "";
@@ -273,7 +272,7 @@ function montrerPage(p, anime = true) {
   f.style.transform = `translateX(calc(${page} * (100% + var(--gouttiere))))`;
   clearTimeout(montrerPage.t);   // si le navigateur a gelé son animation, on termine sans elle
   montrerPage.t = setTimeout(() => { f.style.transition = "none"; }, 600);
-  $("pages").style.visibility = nbPages > 1 ? "" : "hidden";
+  $("pages").style.visibility = "";
   $("pageNum").textContent = T("Page {0} / {1}", page + 1, nbPages);
 }
 function suivrePage() {
@@ -287,9 +286,28 @@ function suivrePage() {
   suivrePage.d = 0;
   montrerPage(p);
 }
+// On peut tourner les pages d'un bout à l'autre du mushaf, même quand la sourate est finie
+function peutTourner(sens) {
+  if (enMushaf()) { const n = pageDe[idx][0] + page + sens; return n >= 1 && n <= 604; }
+  return (page + sens >= 0 && page + sens < nbPages) || (!seance && idx + sens >= 0 && idx + sens < 114);
+}
+function boutonsPage() { $("pgSuiv").disabled = !peutTourner(1); $("pgPrec").disabled = !peutTourner(-1); }
 // Page tournée à la main : on laisse lire, puis on revient à la récitation
 function tournerPage(sens) {
-  if (page + sens < 0 || page + sens >= nbPages) return;
+  if (calage || !peutTourner(sens)) return;
+  if (page + sens < 0 || page + sens >= nbPages) {
+    if (!enMushaf()) {
+      ouvrir(idx + sens, enLecture());
+      if (sens < 0 && nbPages > 1 && audio.paused) { aSuivre = false; montrerPage(nbPages - 1, false); }
+      return;
+    }
+    if (!seance && !enLecture()) {   // rien n'est récité : la sourate de cette page devient la sourate ouverte
+      const [s, ver] = MUSHAF[pageDe[idx][0] + page + sens - 1][0];
+      ouvrir(s - 1, false);
+      if (ver > 1) allerVerset(ver - 1, false);
+      return;
+    }
+  }
   aSuivre = false; clearTimeout(tournerPage.t);
   tournerPage.t = setTimeout(() => { aSuivre = true; if (!audio.paused) suivrePage(); }, 6000);
   montrerPage(page + sens);
@@ -324,6 +342,7 @@ function ouvrir(i, jouer = true) {
   if (p) audio.src = p.fichier; else chargerVerset();
   surligner(); liste(); noterOuverture(dejaOuvert);
   if (jouer) lire();
+  if (!lirePref("aidePages", 0)) { garder("aidePages", 1); toast(T("Touchez le bord gauche ou droit pour changer de page"), 5000); }
 }
 function fermer() {
   if ($("np").hidden) return;
@@ -490,6 +509,7 @@ function etat() {
   $("vBoucleFin").hidden = !seance;
   $("vBoucle").setAttribute("aria-pressed", !!seance);
   for (const b of ["vBoucle", "vPrec", "vSuiv"]) $(b).disabled = !cale();
+  boutonsPage();
   if (!audio.paused || !audio.seeking) suivrePage();
 }
 function texteRepetition(s) {
@@ -518,6 +538,9 @@ $("vBoucle").onclick = () => {
   ouvrirRepeter();
 };
 $("texte").onclick = e => {
+  // Toucher le bord gauche : page suivante ; le bord droit : page précédente ; le milieu : le verset touché
+  const z = $("texte").getBoundingClientRect(), x = (e.clientX - z.left) / z.width;
+  if (!getSelection().toString() && (x < .22 || x > .78)) return tournerPage(x < .22 ? 1 : -1);
   const s = e.target.closest(".v");
   if (!s || calage || getSelection().toString()) return;
   const i = +s.dataset.i, autre = sourateDe(s);

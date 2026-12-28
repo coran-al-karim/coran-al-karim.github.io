@@ -71,6 +71,7 @@ const AR = {
   "Programme terminé, bravo": "اكتمل البرنامج، أحسنت",
   "Programme créé": "أُنشئ البرنامج",
   "Programme supprimé": "حُذف البرنامج",
+  "Touchez le bord gauche ou droit pour changer de page": "المس يسار الصفحة أو يمينها لتقليبها",
   "Choisissez une ou plusieurs sourates": "اختر سورة أو أكثر",
   "Réviser la sélection : {0}": "راجع ما اخترته: {0}",
   "Les 30 juz": "الأجزاء الثلاثون",
