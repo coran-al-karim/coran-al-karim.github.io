@@ -6,7 +6,6 @@ const PROF = {
   accueil: "مرحبًا بكم في تلاوة القرآن الكريم بصوت القارئ محمد الحداد، برواية حفص عن عاصم وبتجويد متقن"
 };
 let idx = -1;          // sourate ouverte (0..113)
-let filtre = "tout";
 const nomSourate = i => sourates[i][enArabe() ? 3 : 1];
 
 /* ---------- Le lecteur, chargé une seule fois ---------- */
@@ -52,12 +51,20 @@ function aller(i, verset = 0, fin, revision) {   // fin : passage à apprendre e
 /* ---------- Liste des sourates ---------- */
 // Recherche : on ignore majuscules, accents, voyelles arabes et formes de l'alif
 const simple = s => s.replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, "").replace(/ٱ/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[‘’'`]/g, "").trim();
+const pageJuz = j => j === 0 ? 1 : j * 20 + (j === 6 || j === 10 ? 1 : 2);   // pages du mushaf de Médine
+function titreJuz(j) {
+  const [s, v] = JUZ[j];
+  return `<li class="tete-juz" id="juz${j}"><button data-n="${s - 1}" data-v="${v - 1}"><b>${nomJuz(j)}</b>` +
+    `<span>${v > 1 ? nomSourate(s - 1) + (enArabe() ? "، " : ", ") + T("Verset {0}", v) : ""}</span><em>${T("Page {0}", pageJuz(j))}</em></button></li>`;
+}
 function liste() {
+  $("choixJuz").innerHTML = JUZ.map((_, j) => `<button data-va="${j}" aria-label="${nomJuz(j)}">${numero(j + 1)}</button>`).join("");
   const q = simple($("search").value).replace(/^سوره /, "");
   const p = progression();
-  let h = "";
+  let h = "", j = 0;
   sourates.forEach(([num, tr, fr, ar], i) => {
-    if (filtre === "amma" && num < 78) return;
+    // Titre de chaque juz avant la première sourate qui le suit, comme dans le mushaf
+    for (; !q && j < 30 && (JUZ[j][0] < num || JUZ[j][0] === num && JUZ[j][1] === 1); j++) h += titreJuz(j);
     if (q && ![tr, fr, ar].some(x => simple(x).includes(q)) && String(num) !== q) return;
     const nb = T("{0} versets", NB_VERSETS[i]), su = nbSus(p, i) / NB_VERSETS[i];
     h += `<li><button class="item${i === idx ? " joue" : ""}" data-n="${i}"><span class="num">${numero(num)}</span><span class="noms">` +
@@ -66,12 +73,15 @@ function liste() {
   });
   $("list").innerHTML = h || `<li class="vide">${T("Aucune sourate trouvée")}</li>`;
 }
-$("list").onclick = e => { const b = e.target.closest(".item"); if (b) aller(+b.dataset.n); };
+$("list").onclick = e => { const b = e.target.closest("button"); if (b) aller(+b.dataset.n, +b.dataset.v || 0); };
 $("search").oninput = liste;
-for (const b of document.querySelectorAll(".filtres button")) b.onclick = () => {
-  filtre = b.dataset.f;
-  for (const x of document.querySelectorAll(".filtres button")) x.setAttribute("aria-pressed", x === b);
-  liste();
+// Raccourcis de 1 à 30 : on descend jusqu'au juz choisi
+$("choixJuz").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if ($("search").value) { $("search").value = ""; liste(); }
+  const t = $("juz" + b.dataset.va);
+  scrollTo(0, t.getBoundingClientRect().top + pageYOffset - document.querySelector(".cherche").offsetHeight);
+  t.firstChild.focus({ preventScroll: true });
 };
 
 /* ---------- Installer le site comme une application ---------- */

@@ -96,7 +96,7 @@ const passagesJuz = JUZ.map(([s, ver], j) => {
   }
   return l;
 });
-const nomJuz = j => j === 29 ? T("Juz ‘Amma") : j === 28 ? T("Juz Tabarak") : j === 27 ? T("Juz Qad Sami‘a") : T("Juz {0}", j + 1);
+const nomJuz = j => T("Juz {0}", j + 1);
 const compteJuz = (p, j) => passagesJuz[j].reduce(([n, t], [i, a, b]) => [n + nbSus(p, i, a, b), t + b - a + 1], [0, 0]);
 
 /* ---------- Page « Ma progression » ---------- */
@@ -126,7 +126,7 @@ function afficherProgression() {
   const total = juz.reduce((x, c) => x + c[1], 0), tout = juz.reduce((x, c) => x + c[0], 0);
   const nbSourates = NB_VERSETS.filter((n, i) => nbSus(p, i) === n).length, nbJuz = juz.filter(c => c[0] === c[1]).length;
   $("progStats").innerHTML = !tout ? `<div><span>${T("Ajoutez d’abord ce que vous connaissez.")}</span></div>` : [["Versets", tout], ["Sourates", nbSourates], ["Juz", nbJuz]].map(([nom, n]) => `<div><b>${numero(n)}</b><span>${T(nom)}</span></div>`).join("");
-  $("progJauges").innerHTML = jauge(T("Juz ‘Amma"), ...juz[29], 29) + jauge(T("Tout le Coran"), tout, total, -1);
+  $("progJauges").innerHTML = jauge(T("Tout le Coran"), tout, total, -1);
   $("progGrille").innerHTML = juz.map(([n, t], j) => {
     const part = n ? Math.max(12, Math.floor(n / t * 100)) : 0;
     return `<button data-juz="${j}"${n === t ? ' class="complet"' : ""} style="background-size:100% ${part}%" aria-label="${nomJuz(j)}, ${T("{0} sur {1} versets", n, t)}">${numero(j + 1)}</button>`;
@@ -215,7 +215,7 @@ function remplirSu() {
   }
   $("suListe").innerHTML = q ? sourates.map(([num, tr, fr, ar], i) => [tr, fr, ar].some(x => simple(x).includes(q)) || String(num) === q ? `<li>${ligneSu(p, [i, 0, NB_VERSETS[i] - 1])}</li>` : "").join("") || `<li class="vide">${T("Aucune sourate trouvée")}</li>`
     : dansJuz ? passagesJuz[juzOuvert].map(x => `<li>${ligneSu(p, x)}</li>`).join("")
-    : JUZ.map((_, k) => ligneJuz(p, 29 - k)).join("");   // les élèves commencent par la fin
+    : JUZ.map((_, k) => ligneJuz(p, k)).join("");
 }
 function allerJuz(j) { juzOuvert = j; $("suCherche").value = ""; remplirSu(); $("dlgSu").scrollTop = 0; }
 function ouvrirSu(j = -1) { allerJuz(j); $("dlgSu").showModal(); $("dlgSu").scrollTop = 0; }
