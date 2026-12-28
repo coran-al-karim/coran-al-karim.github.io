@@ -27,8 +27,7 @@ function lierPassage(de, a) {
    su  = { sourate: [[premier, dernier], …] }        versets appris
    obj = [[sourate, premier, dernier, en cours], …]  objectifs ; en cours = 1 dès que l'élève a commencé
    rev = { "sourate-premier": jour }                 dernière révision */
-function progression() {
-  const p = lirePref("progression", {}) || {};
+function progression(p = lirePref("progression", {}) || {}) {
   const bon = (i, a, b) => i >= 0 && i < 114 && a >= 0 && a <= b && b < NB_VERSETS[i];
   const su = {};
   for (const i in p.su || {}) if (Array.isArray(p.su[i])) su[i] = p.su[i].filter(x => Array.isArray(x) && bon(+i, x[0], x[1]));
@@ -130,6 +129,7 @@ function afficherProgression() {
   $("progTout").disabled = $("progRev").disabled = !connus.length;
   $("progReste").textContent = !connus.length ? T("Ajoutez d’abord ce que vous connaissez.") : reste ? T("À réviser aujourd’hui : {0}", reste) : T("Tout est révisé aujourd’hui, bravo");
   afficherPlan(connus.length);
+  afficherSauvegarde(p, tout);
   $("progFait").style.width = connus.length ? (connus.length - reste) / connus.length * 100 + "%" : 0;
 }
 parId("progJauges").onclick = e => { if (e.target.closest("button")) ouvrirSu(); };
@@ -414,6 +414,65 @@ parId("planOk").onclick = function creer() {
   $("dlgPlan").close(); annoncer(T(ok ? "Programme créé" : "Ce navigateur n’a pas pu enregistrer.")); afficherProgression();
 };
 parId("planStop").onclick = () => { try { localStorage.removeItem("plan"); } catch {} $("dlgPlan").close(); annoncer(T("Programme supprimé")); afficherProgression(); };
+
+/* ---------- Sauvegarde : un petit fichier que l'élève garde ou s'envoie, puis rouvre sur un autre téléphone ---------- */
+const dateCourte = ms => { const d = new Date(ms), z = n => ("0" + n).slice(-2); return z(d.getDate()) + "/" + z(d.getMonth() + 1) + "/" + d.getFullYear(); };
+function fichierSauvegarde() {
+  const d = Date.now(), nom = "revision-coran-" + dateCourte(d).split("/").reverse().join("-") + ".txt";   // .txt : accepté par toutes les messageries
+  return new File([JSON.stringify({ site: "revision-coran", date: d, progression: progression(), plan: lirePlan() })], nom, { type: "text/plain" });
+}
+const peutEnvoyer = (() => { try { return !!navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.txt", { type: "text/plain" })] }); } catch { return false; } })();
+function afficherSauvegarde(p, tout) {
+  const rien = !tout && !p.obj.length && !lirePlan(), le = lirePref("sauvegarde", 0);
+  $("sauveEnvoyer").hidden = rien || !peutEnvoyer;
+  $("sauveFichier").hidden = rien || (iphone && peutEnvoyer);   // iPhone : « Enregistrer dans Fichiers » est déjà dans la fenêtre d'envoi
+  $("sauveDate").textContent = le ? T("Dernière sauvegarde : {0}", dateCourte(le)) : T("Pas encore de sauvegarde");
+}
+const noterSauvegarde = () => { garder("sauvegarde", Date.now()); afficherProgression(); };
+function enregistrerFichier() {
+  const f = fichierSauvegarde(), a = document.createElement("a");
+  a.href = URL.createObjectURL(f); a.download = f.name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  noterSauvegarde(); annoncer(T("Fichier enregistré dans vos téléchargements"));
+}
+parId("sauveFichier").onclick = enregistrerFichier;
+parId("sauveEnvoyer").onclick = () => navigator.share({ files: [fichierSauvegarde()] }).then(noterSauvegarde, e => { if (e.name !== "AbortError") enregistrerFichier(); });
+// Le fichier peut venir de n'importe où : on ne garde que ce qui est exactement attendu
+function lireSauvegarde(texte) {
+  let x; try { x = JSON.parse(texte); } catch { return null; }
+  if (!x || x.site !== "revision-coran" || !x.progression || typeof x.progression !== "object") return null;
+  const q = progression(x.progression), p = { su: {}, rev: {}, obj: [] }, ent = Number.isInteger, l = x.plan;
+  for (const i in q.su) for (const [a, b] of q.su[i]) if (NB_VERSETS[i] && ent(a) && ent(b)) noterSavoir(p, +i, a, b, true);
+  for (const k in q.rev) if (/^\d+-\d+$/.test(k) && ent(q.rev[k])) p.rev[k] = q.rev[k];
+  for (const [i, a, b, c] of q.obj) if (ent(i) && ent(a) && ent(b)) p.obj.push([i, a, b, c ? 1 : 0]);
+  const passage = m => Array.isArray(m) && m.length > 2 && m.slice(0, 3).every(ent) && m[0] >= 0 && m[0] < 114 && m[1] >= 0 && m[1] <= m[2] && m[2] < NB_VERSETS[m[0]];
+  let plan = null;
+  if (l && ent(l.d) && ent(l.n) && l.n > 0 && Array.isArray(l.pr) && l.pr.length && l.pr.every(k => ent(k) && k >= 0 && k < 5) && Array.isArray(l.parts) && l.parts.length === l.n * l.pr.length && l.parts.every(t => Array.isArray(t) && t.length && t.every(passage))) {
+    plan = { d: l.d, n: l.n, pr: l.pr, parts: l.parts.map(t => t.map(m => m.slice(0, 3))), ok: {} };
+    for (const k in l.ok || {}) if (plan.parts[k] && (l.ok[k] === 1 || l.ok[k] === 2)) plan.ok[k] = l.ok[k];
+  }
+  return { p, plan, date: ent(x.date) ? x.date : Date.now() };
+}
+let recue = null;
+parId("sauveOuvrir").onclick = () => $("sauveChoix").click();
+parId("sauveChoix").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader(), refus = () => annoncer(T("Ce fichier n’est pas une sauvegarde du site."));
+  r.onerror = refus;
+  r.onload = () => {
+    recue = lireSauvegarde(r.result);
+    if (!recue) return refus();
+    $("sauveResume").textContent = T("Sauvegarde du {0}. Versets appris : {1}.", dateCourte(recue.date), NB_VERSETS.reduce((x, n, i) => x + nbSus(recue.p, i), 0));
+    $("dlgSauve").showModal();
+  };
+  r.readAsText(f); e.target.value = "";   // le même fichier peut être choisi une seconde fois
+};
+parId("sauveOk").onclick = () => {
+  $("dlgSauve").close(); if (!recue) return;
+  if (recue.plan) garder("plan", recue.plan); else try { localStorage.removeItem("plan"); } catch {}
+  garder("sauvegarde", recue.date);
+  garderProgression(recue.p, "Progression restaurée"); recue = null;
+};
 
 /* ---------- Trois pages : les sourates, la progression, l'application ---------- */
 let ongletVu = "sourates", hauteurListe = 0;

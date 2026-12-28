@@ -213,6 +213,12 @@ h1{font:600 2.7rem/1.1 var(--titre);margin:6px 0 12px;color:#fff6e0}
 .plein-or{min-height:52px;border:0;border-radius:26px;background:var(--or);color:var(--vert);font-weight:700;font-size:1.06rem;padding:8px 24px}
 .contour{min-height:48px;border:1.5px solid var(--vert3);border-radius:24px;background:none;font-weight:500;padding:6px 18px}
 
+/* Sauvegarde, tout en bas de la progression */
+.sauve-tete{display:flex;align-items:center;margin-bottom:8px}
+.sauve-tete i{flex:none;width:44px;height:44px;margin-inline-end:12px;border-radius:50%;background:var(--vert);color:var(--or);display:grid;place-items:center}
+.sauve-tete h3,.sauve-tete .note{margin:0;line-height:1.4}
+.sauve-choix{display:flex;margin:0 -4px}
+.sauve-choix button{flex:1;margin:0 4px}
 /* Fenêtres Mémoriser et Partager */
 .sh-nom{margin:0 0 14px;text-align:center;font-size:1.35rem;line-height:1.5;color:var(--vert)}
 [dir=rtl] .sh-nom{font-family:var(--arabe);font-size:1.6rem}

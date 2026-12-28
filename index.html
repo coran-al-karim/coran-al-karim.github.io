@@ -16,7 +16,7 @@
 <link rel="canonical" href="https://coran-al-karim.github.io/">
 <link rel="preload" href="titres.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="texte-ar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="design.css?v=46">
+<link rel="stylesheet" href="design.css?v=47">
 </head>
 <body>
 <div id="accueil">
@@ -82,6 +82,13 @@
           <div class="trait"><u id="progFait"></u></div>
           <button class="plein-or" id="progTout">Réviser tout ce que je connais</button>
           <button class="lien" id="progRev">Choisir quoi réviser</button>
+        </section>
+        <section class="carte" id="progSauve">
+          <div class="sauve-tete"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.500 3v5.500c0 4.500-3 7.800-7.500 9.500-4.500-1.700-7.500-5-7.500-9.500V6zM8.500 12l2.500 2.500 4.500-5"/></svg></i><div><h3>Sauvegarde</h3><p class="note" id="sauveDate"></p></div></div>
+          <p class="note">Votre progression est seulement sur cet appareil. Gardez-en une copie pour la retrouver sur un autre téléphone, ou si elle s’efface.</p>
+          <div class="sauve-choix"><button class="contour" id="sauveEnvoyer">Envoyer</button><button class="contour" id="sauveFichier">Télécharger</button></div>
+          <button class="lien" id="sauveOuvrir">Restaurer une sauvegarde</button>
+          <input type="file" id="sauveChoix" hidden>
         </section>
       </div>
     </div>
@@ -298,6 +305,15 @@
   </section>
 </dialog>
 
+<dialog class="feuille" id="dlgSauve" aria-labelledby="dlgSauveT">
+  <div class="feuille-tete"><h2 id="dlgSauveT">Restaurer</h2><button data-fermer>Fermer</button></div>
+  <section>
+    <p id="sauveResume"></p>
+    <p class="note" id="sauveAvant">Elle remplacera la progression et le programme de cet appareil.</p>
+    <button class="plein-or" id="sauveOk">Restaurer cette sauvegarde</button>
+  </section>
+</dialog>
+
 <dialog class="feuille" id="dlgPartage" aria-labelledby="dlgPartageT">
   <div class="feuille-tete"><h2 id="dlgPartageT">Partager</h2><button data-fermer>Fermer</button></div>
   <section>
@@ -316,9 +332,9 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="auto"></audio>
 
-<script src="langue.js?v=46"></script>
+<script src="langue.js?v=47"></script>
 <script src="sourates.js?v=30"></script>
-<script src="progression.js?v=15"></script>
+<script src="progression.js?v=16"></script>
 <script src="accueil.js?v=45"></script>
 </body>
 </html>
