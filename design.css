@@ -326,18 +326,8 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes retour{from{opacity:0;transform:translate(-50%,8px)}}
 @media (min-width:900px){.retour{bottom:9px;left:28.5%;font-size:.85rem}}
 @media (max-height:500px) and (min-width:540px){.retour{bottom:3px;left:47%;font-size:.8rem;padding:0 9px}.retour:not([hidden])~.pages .milieu{visibility:hidden}.plein-ecran .retour{left:28.5%}.plein-ecran .retour~.pages .milieu{visibility:visible!important}}
-@media (hover:hover) and (pointer:fine){.texte{cursor:grab}}
-.tenue .texte,.tenue .texte *{cursor:grabbing;-webkit-user-select:none;user-select:none}
-/* Feuille qui se tourne */
-.tourne{position:absolute;z-index:1;overflow:hidden;border-radius:12px;direction:ltr;pointer-events:none}
-.tourne .texte{position:absolute;top:0;left:0;margin:0;background:var(--page)}
-.pli,.ombre-pli{position:absolute;left:0}
-.pli{overflow:hidden;will-change:transform}
-.pli>.texte,.dos{will-change:transform}
-.dos{position:absolute;left:0;border:1px solid #cdb27a;border-radius:12px;background:#f6ebcf;background:linear-gradient(90deg,#fbf3df,#f1e3bf);box-shadow:0 0 26px rgba(40,28,6,.42)}
-.dos::after{content:"";position:absolute;top:12px;right:12px;bottom:12px;left:12px;border:2px solid rgba(185,141,62,.35);border-radius:8px}
-.rond-pli{position:absolute;top:0;left:0;bottom:0;width:100px;transform-origin:0 0;background:linear-gradient(90deg,rgba(74,52,14,.42),rgba(110,80,28,.12) 14%,rgba(255,255,255,.75) 36%,rgba(255,255,255,.1) 60%,rgba(90,64,20,.12) 82%,rgba(90,64,20,0))}
-.ombre-pli{width:80px;background:linear-gradient(270deg,rgba(30,22,6,.4),rgba(30,22,6,.12) 45%,rgba(30,22,6,0))}
+.arrive{animation:arrive .22s ease}
+@keyframes arrive{from{opacity:0}}
 .milieu{display:flex;align-items:center;gap:4px}
 .pages #agrandir{display:grid;place-items:center;padding:0;width:40px}
 #agrandir svg{width:20px;height:20px}
