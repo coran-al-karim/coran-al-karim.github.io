@@ -133,7 +133,7 @@ function poserPage(n) {
   f.style.fontFamily = famille(n); f.style.opacity = "";
   $("texteLu").textContent = MUSHAF[n - 1].map(x => QURAN[x[0] - 1][x[1] - 1] + " " + chiffres(x[1])).join(" ");
   ajusterPage(nl); marquer(); allumer(); lancerFeuille();
-  if (n < 604) Promise.resolve(chargerPolice(n + 1)).catch(() => {});
+  for (const k of [n + 1, n - 1]) if (k > 0 && k < 605) Promise.resolve(chargerPolice(k)).catch(() => {});   // prêtes à être tournées
 }
 // La page entière tient dans le cadre ; si elle devenait trop petite pour être lue (téléphone couché), elle défile
 function ajusterPage(nl) {
@@ -276,8 +276,11 @@ function montrerPage(p, anime = true) {
   $("pageNum").textContent = T("Page {0} / {1}", page + 1, nbPages);
 }
 function suivrePage() {
-  if (!aSuivre || (feuille && feuille.tenue)) return;
+  if (feuille && feuille.tenue) return;
   const p = pageLue();
+  if (!aSuivre && p === page) aSuivre = true;   // la récitation et le lecteur sont de nouveau sur la même page
+  $("retour").hidden = aSuivre || !(enLecture() || seance);
+  if (!aSuivre) return;
   if (p === page) { suivrePage.d = 0; return; }
   if (cache && p === page + 1 && !audio.paused) {   // texte caché : le temps de voir le verset qui vient de réapparaître
     suivrePage.d = suivrePage.d || Date.now() + 1800;
@@ -292,7 +295,7 @@ function peutTourner(sens) {
   return (page + sens >= 0 && page + sens < nbPages) || (!seance && idx + sens >= 0 && idx + sens < 114);
 }
 function boutonsPage() { $("pgSuiv").disabled = !peutTourner(1); $("pgPrec").disabled = !peutTourner(-1); }
-// Page tournée à la main : on laisse lire, puis on revient à la récitation
+// Page tournée à la main : la récitation continue, et un bouton ramène à la page récitée
 function tournerPage(sens, effet = true) {
   finirFeuille();
   if (calage || !peutTourner(sens)) return;
@@ -314,10 +317,11 @@ function tournerPage(sens, effet = true) {
       return;
     }
   }
-  aSuivre = false; clearTimeout(tournerPage.t);
-  tournerPage.t = setTimeout(() => { aSuivre = true; if (!audio.paused) suivrePage(); }, 6000);
+  aSuivre = false;
   montrerPage(page + sens, effet);
+  suivrePage();
 }
+$("retour").onclick = () => { finirFeuille(); aSuivre = true; suivrePage.d = 0; montrerPage(pageLue()); suivrePage(); };
 
 /* ---------- La feuille se tourne comme dans un livre : pli, dos du papier et ombres ----------
    La reliure est à droite. Page suivante : la feuille se soulève à gauche et passe à droite ; page précédente : elle revient.
@@ -339,7 +343,7 @@ function lancerFeuille() {
   const p = prise; prise = null;
   finirFeuille();
   creerFeuille(p, p.sens);
-  animerFeuille(p.sens > 0, 720, k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+  animerFeuille(p.sens > 0, 720, k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, undefined, $("texte").offsetWidth * .24);
 }
 function creerFeuille(ancienne, sens, haut = false) {
   const t = $("texte"), W = t.offsetWidth, H = t.offsetHeight, D = W + H;
@@ -354,27 +358,32 @@ function creerFeuille(ancienne, sens, haut = false) {
   for (const x of [dessus.c, dos]) { x.style.top = D + "px"; x.style.transformOrigin = "0 0"; }
   t.parentNode.appendChild(el);
   ancienne.c.scrollTop = ancienne.y; dessus.c.scrollTop = dessus.y;
-  feuille = { el, ombre, pli, dos, rond, page: dessus.c, W, H, sens, haut, x: 0, tenue: false };
-  plier(sens > 0 ? 0 : W);
+  feuille = { el, ombre, pli, dos, rond, page: dessus.c, W, H, sens, haut, px: 0, py: 0, tenue: false };
+  plier(sens > 0 ? 0 : 2 * W, haut ? 0 : H);
 }
-// Le pli passe en x ; il est penché au début, comme un coin que l'on soulève, puis se redresse
-function plier(x) {
-  const f = feuille; f.x = x = Math.max(0, Math.min(f.W, x));
-  const a = (f.haut ? -1 : 1) * .3 * Math.pow(1 - x / f.W, 1.3), y = f.haut ? 0 : f.H;
-  const aller = `translate(${x}px,${y}px) rotate(${-a}rad)`, retour = `rotate(${a}rad) translate(${-x}px,${-y}px)`;
+// Le coin de la feuille est amené au point (px, py) : le papier se plie à mi-chemin, comme une vraie feuille.
+// Il reste attaché à la reliure : le coin ne peut pas s'en éloigner plus que la largeur de la page.
+function plier(px, py) {
+  const f = feuille, { W, H } = f, cy = f.haut ? 0 : H;
+  const retenir = (y, r) => { const l = Math.hypot(px - W, py - y); if (l > r) { px = W + (px - W) * r / l; py = y + (py - y) * r / l; } };
+  retenir(cy, W); retenir(H - cy, Math.hypot(W, H));
+  f.px = px; f.py = py;
+  const l = Math.hypot(px, py - cy), a = l < 1 ? 0 : Math.atan2(py - cy, px), x = px / 2, y = (cy + py) / 2;
+  const aller = `translate(${x}px,${y}px) rotate(${a}rad)`, retour = `rotate(${-a}rad) translate(${-x}px,${-y}px)`;
   f.pli.style.transform = aller; f.page.style.transform = retour; f.dos.style.transform = "scaleX(-1) " + retour;
-  f.rond.style.transform = `scaleX(${Math.min(1, x / 90)})`;
-  f.ombre.style.transform = aller + " translateX(-100%)"; f.ombre.style.opacity = Math.min(1, x / 60);
+  f.rond.style.transform = `scaleX(${Math.min(1, l / 180)})`;
+  f.ombre.style.transform = aller + " translateX(-100%)"; f.ombre.style.opacity = Math.min(1, l / 120);
 }
-function animerFeuille(tourner, duree, allure, fin) {   // tourner : la feuille va jusqu'à la reliure ; sinon elle se repose à plat
-  const f = feuille, de = f.x, vers = tourner ? f.W : 0; let debut = 0, images = 0;
+function animerFeuille(tourner, duree, allure, fin, lever = 0) {   // tourner : la feuille va jusqu'à la reliure ; sinon elle se repose à plat
+  const f = feuille, { px, py } = f, vers = tourner ? 2 * f.W : 0, cy = f.haut ? 0 : f.H; let debut = 0, images = 0;
   f.fin = fin; f.secours = setTimeout(() => { if (feuille === f) finirFeuille(); }, duree + 400);   // si le navigateur gèle les animations
   const pas = t => {
     if (feuille !== f) return;
     if (images++ < 2) debut = t;   // le temps que la copie soit prête à l'écran
     const k = Math.min(1, Math.max(0, (t - debut) / duree));
     if (k === 1) { if (images < duree / 90) lenteurs++; return finirFeuille(); }
-    plier(de + (vers - de) * allure(k)); requestAnimationFrame(pas);
+    const q = allure(k);
+    plier(px + (vers - px) * q, py + (cy - py) * q - lever * Math.sin(Math.PI * q)); requestAnimationFrame(pas);
   };
   requestAnimationFrame(pas);
 }
@@ -403,9 +412,10 @@ function saisirFeuille(sens, haut) {
   prise = null; dessinerCible(); creerFeuille(ancienne, sens, haut);
   return feuille.tenue = true;
 }
-const glisserFeuille = d => plier(feuille.sens > 0 ? d * .62 : feuille.W - d);   // d : chemin parcouru par le doigt
+// d : chemin parcouru par le doigt dans le sens de la page ; dy : vers le bas ou le haut
+function glisserFeuille(d, dy) { const f = feuille; plier(f.sens > 0 ? d * 1.3 : 2 * (f.W - d), (f.haut ? 0 : f.H) + dy); }
 function lacherFeuille(tourne) {
-  const f = feuille, versReliure = tourne === f.sens > 0, reste = (versReliure ? f.W - f.x : f.x) / f.W;
+  const f = feuille, versReliure = tourne === f.sens > 0, reste = (versReliure ? 2 * f.W - f.px : f.px) / (2 * f.W);
   animerFeuille(versReliure, 220 + 330 * reste, k => 1 - Math.pow(1 - k, 2.4), tourne ? () => tournerPage(f.sens, false) : reposer);
 }
 function surligner() {
@@ -461,9 +471,9 @@ function allerVerset(i, jouer = true) {
   if (seance) { if (i < seance.a || i > seance.b) arreterSeance(); else seance.nv = 0; }
   placer(i, jouer);
 }
-function placer(i, jouer = true) {
+function placer(i, jouer = true, suivre = true) {
   annulerAttente();
-  v = i; aSuivre = true;
+  v = i; if (suivre) aSuivre = true;
   if (mode === "demo") chargerVerset(); else positionner(debutDe(v));
   surligner();
   if (jouer) lire();
@@ -498,8 +508,8 @@ function finVerset() {
     montrerVerset(v);
     if (fini) return finSeance();
     if (mode === "prof" && cible === v + 1 && !audio.paused) { v = cible; surligner(); }
-    else if (mode === "demo" && cible === v) { aSuivre = true; audio.currentTime = 0; lire(); etat(); }
-    else placer(cible);
+    else if (mode === "demo" && cible === v) { audio.currentTime = 0; lire(); etat(); }
+    else placer(cible, true, false);
   };
   if (!s.pause || v < 0) return suite();
   const duree = mode === "demo" ? audio.duration : finDe(v) - debutDe(v);
@@ -509,19 +519,24 @@ function finVerset() {
 // Répétition finie : la sourate continue toute seule après le passage
 function finSeance() {
   if (seance.rev) { const s = seance; audio.pause(); arreterSeance(); return bilanRevision(idx, Math.max(0, s.a), s.b); }
-  seance = null; aSuivre = true;
+  seance = null;
   toast(T("Répétition terminée"), 3000);
   if (v < versets().length - 1) {
-    if (mode === "prof" && !audio.paused) { v++; surligner(); } else placer(v + 1);
+    if (mode === "prof" && !audio.paused) { v++; surligner(); } else placer(v + 1, true, false);
   } else if (audio.ended) finSourate();
   else lire();
   etat();
 }
 function finSourate() {
+  const suivante = i => {   // on ne dérange pas celui qui regarde une autre page du mushaf
+    const n = !aSuivre && enMushaf() ? pageDe[idx][0] + page : 0;
+    ouvrir(i);
+    if (n && enMushaf()) { aSuivre = false; montrerPage(n - pageDe[idx][0], false); suivrePage(); }
+  };
   if (idx < 113) {
-    if (!cache) return ouvrir(idx + 1);
+    if (!cache) return suivante(idx + 1);
     const i = idx;   // texte caché : le dernier verset reste visible un instant
-    setTimeout(() => { if (idx === i && audio.ended && !$("np").hidden) ouvrir(i + 1); }, 2500);
+    setTimeout(() => { if (idx === i && audio.ended && !$("np").hidden) suivante(i + 1); }, 2500);
   }
 }
 
@@ -623,7 +638,7 @@ $("back").onclick = () => history.state && history.state.np ? history.back() : f
 $("play").onclick = () => {
   if (attente && attente.timer) { clearTimeout(attente.timer); attente.timer = null; libererEcran(); etat(); }
   else if (attente) attente.suite();
-  else if (audio.paused) lire(); else audio.pause();
+  else if (audio.paused) { aSuivre = true; lire(); } else audio.pause();
 };
 $("sSuiv").onclick = () => idx < 113 && ouvrir(idx + 1);
 $("sPrec").onclick = () => idx > 0 && ouvrir(idx - 1);
@@ -633,7 +648,9 @@ $("vBoucle").onclick = () => {
   if (seance) { arreterSeance(); return toast(T("Répétition arrêtée")); }
   ouvrirRepeter();
 };
+let finGeste = 0;
 $("texte").onclick = e => {
+  if (Date.now() - finGeste < 350) return;   // fin d'un glissement, pas un appui
   // Toucher le bord gauche : page suivante ; le bord droit : page précédente ; le milieu : le verset touché
   const z = $("texte").getBoundingClientRect(), x = (e.clientX - z.left) / z.width;
   if (!getSelection().toString() && (x < .22 || x > .78)) return tournerPage(x < .22 ? 1 : -1);
@@ -653,33 +670,61 @@ $("agrandir").onclick = () => agrandir(!$("np").classList.contains("plein-ecran"
 $("pgSuiv").onclick = () => tournerPage(1);
 $("pgPrec").onclick = () => tournerPage(-1);
 {
-  const t = $("texte"); let x0 = null, y0 = 0, molette = 0;
-  let main = null, essai = false;   // main : feuille tenue par le doigt { f, x : départ, d : chemin, v : vitesse }
-  const lacher = tourne => { const m = main; main = null; x0 = null; if (feuille === m.f) lacherFeuille(tourne); };
+  const t = $("texte"); let depart = null, main = null, molette = 0;
+  // main : feuille tenue { f, x, y : où elle a été saisie, d : chemin, v : vitesse, t : instant }
+  const lacher = tourne => {
+    const m = main; main = depart = null; finGeste = Date.now();
+    $("np").classList.remove("tenue");
+    if (m && feuille === m.f) lacherFeuille(tourne);
+  };
+  const prendre = (sens, x, y, quand) => {
+    const z = t.getBoundingClientRect();
+    if (!saisirFeuille(sens, depart.y - z.top < z.height * .4)) return false;
+    main = { f: feuille, x, y, d: 0, v: 0, t: quand };
+    $("np").classList.add("tenue"); getSelection().removeAllRanges();
+    return true;
+  };
+  const commencer = (x, y) => { if (main) lacher(false); depart = { x, y }; };
+  const bouger = (x, y, quand) => {
+    if (!depart) return;
+    const dx = x - depart.x, dy = y - depart.y;
+    if (!main) {
+      if (!depart.sur && Math.max(Math.abs(dx), Math.abs(dy)) > 8) { if (Math.abs(dx) > Math.abs(dy) * .9) depart.sur = true; else return void (depart = null); }
+      if (!depart.sur || Math.abs(dx) < 5 || !prendre(dx > 0 ? 1 : -1, x, y, quand)) return;
+    }
+    if (feuille !== main.f) return lacher(false);
+    // Le doigt repart de l'autre côté : cette feuille se repose et l'autre se soulève
+    if ((x - main.x) * main.f.sens < -14 && peutTourner(-main.f.sens)) {
+      const m = main;
+      if (!prendre(-m.f.sens, x, y, quand)) { main = null; $("np").classList.remove("tenue"); return; }
+    }
+    const d = Math.max(0, (x - main.x) * main.f.sens), ms = Math.max(1, quand - main.t);
+    main.v = main.v * .4 + (d - main.d) / ms * .6; main.d = d; main.t = quand;
+    glisserFeuille(d, y - main.y);
+  };
+  const terminer = (x, quand) => {
+    if (main) {
+      if (quand - main.t > 120) main.v = 0;   // la feuille était tenue immobile
+      return lacher(main.v > .3 || (main.d > t.offsetWidth * .28 && main.v > -.2));
+    }
+    const dx = depart && depart.sur ? x - depart.x : 0;
+    depart = null;
+    if (Math.abs(dx) > 45 && !getSelection().toString()) { finGeste = Date.now(); tournerPage(dx > 0 ? 1 : -1); }
+  };
   t.addEventListener("touchstart", e => {
-    if (main) lacher(false);
-    x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; essai = false;
+    if (e.touches.length === 1) commencer(e.touches[0].clientX, e.touches[0].clientY);
+    else if (main) lacher(false); else depart = null;
   }, { passive: true });
   t.addEventListener("touchmove", e => {
-    if (x0 === null) return;
-    const { clientX: x, clientY: y } = e.touches[0], dx = x - x0, dy = y - y0;
-    if (!main && !essai && Math.max(Math.abs(dx), Math.abs(dy)) > 10) {
-      essai = true;
-      const sens = dx > 0 ? 1 : -1, z = t.getBoundingClientRect();
-      if (Math.abs(dx) > Math.abs(dy) * 1.2 && saisirFeuille(sens, y0 - z.top < z.height * .4)) main = { f: feuille, x, d: 0, v: 0, t: e.timeStamp };
-    }
-    if (!main || feuille !== main.f) return;
-    const d = Math.max(0, (x - main.x) * main.f.sens), ms = Math.max(1, e.timeStamp - main.t);
-    main.v = main.v * .4 + (d - main.d) / ms * .6; main.d = d; main.t = e.timeStamp;
-    glisserFeuille(d);
-  }, { passive: true });
-  t.addEventListener("touchcancel", () => { if (main) lacher(false); x0 = null; });
-  t.addEventListener("touchend", e => {
-    if (main) return lacher(main.v > .3 || (main.d > t.offsetWidth * .28 && main.v > -.2));
-    if (x0 === null) return;
-    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) tournerPage(dx > 0 ? 1 : -1);
-  }, { passive: true });
+    bouger(e.touches[0].clientX, e.touches[0].clientY, e.timeStamp);
+    if (main && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  t.addEventListener("touchcancel", () => { if (main) lacher(false); depart = null; });
+  t.addEventListener("touchend", e => terminer(e.changedTouches[0].clientX, e.timeStamp), { passive: true });
+  // À la souris aussi, sur ordinateur
+  t.addEventListener("mousedown", e => { if (!e.button && Date.now() - finGeste > 600) commencer(e.clientX, e.clientY); });
+  addEventListener("mousemove", e => { if (!depart) return; if (!e.buttons) return void (main ? lacher(false) : depart = null); bouger(e.clientX, e.clientY, e.timeStamp); });
+  addEventListener("mouseup", e => { if (depart) terminer(e.clientX, e.timeStamp); });
   t.addEventListener("wheel", e => {
     if (t.scrollHeight > t.clientHeight + 2 && enMushaf()) return;   // la page défile
     if (Date.now() - molette < 450 || Math.abs(e.deltaY) < 8) return;

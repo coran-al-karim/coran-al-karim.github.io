@@ -16,7 +16,7 @@
 <link rel="canonical" href="https://coran-al-karim.github.io/">
 <link rel="preload" href="titres.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="texte-ar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="design.css?v=48">
+<link rel="stylesheet" href="design.css?v=49">
 </head>
 <body>
 <div id="accueil">
@@ -146,7 +146,7 @@
 
   <div class="page">
     <div class="texte" id="texte" dir="rtl" lang="ar" tabindex="0" aria-label="Texte de la sourate"><div class="flux" id="flux"></div><p class="lecteur-ecran" id="texteLu"></p></div>
-    <button class="bulle" id="bulle" aria-pressed="true" aria-label="Couleurs du tajwid" title="Couleurs du tajwid"><span lang="ar" aria-hidden="true">ق</span></button>
+    <button class="retour" id="retour" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Revenir à la récitation</span></button><button class="bulle" id="bulle" aria-pressed="true" aria-label="Couleurs du tajwid" title="Couleurs du tajwid"><span lang="ar" aria-hidden="true">ق</span></button>
     <div class="pages" id="pages"><button id="pgSuiv">‹ Suivante</button><span class="milieu"><span id="pageNum"></span><button id="agrandir" aria-pressed="false" aria-label="Agrandir la page" title="Agrandir la page"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ouvre" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="ferme" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></span><button id="pgPrec">Précédente ›</button></div>
   </div>
 
@@ -332,9 +332,9 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="auto"></audio>
 
-<script src="langue.js?v=47"></script>
+<script src="langue.js?v=48"></script>
 <script src="sourates.js?v=30"></script>
 <script src="progression.js?v=16"></script>
-<script src="accueil.js?v=46"></script>
+<script src="accueil.js?v=47"></script>
 </body>
 </html>

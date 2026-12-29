@@ -10,6 +10,7 @@ const AR = {
   "Toutes": "كل السور",
   "Juz ‘Amma": "جزء عمّ",
   "Page {0}": "الصفحة {0}",
+  "Revenir à la récitation": "العودة إلى التلاوة",
   "Agrandir la page": "تكبير الصفحة",
   "Affichage": "العرض",
   "Tajwid en couleur": "ألوان التجويد",
