@@ -321,8 +321,10 @@ button:disabled{opacity:.45;cursor:default}
 .bulle[aria-pressed=true] span{color:#7fd0ff}
 .np:not(.mushaf) .bulle,.plein-ecran .bulle{display:none}
 /* Retour à la page récitée : sous la page, jamais sur le texte */
-.retour{position:absolute;z-index:3;bottom:-19px;left:50%;transform:translateX(-50%);display:flex;align-items:center;min-height:32px;padding:0 14px;border:2px solid var(--page);border-radius:16px;background:var(--or);color:var(--vert);font-size:.9rem;line-height:1.2;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(5,25,21,.4);animation:retour .3s ease}
+.retour{direction:ltr;position:absolute;z-index:3;bottom:-19px;left:50%;transform:translateX(-50%);display:flex;align-items:center;min-height:32px;padding:0 14px;border:2px solid var(--page);border-radius:16px;background:var(--or);color:var(--vert);font-size:.9rem;line-height:1.2;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(5,25,21,.4);animation:retour .3s ease}
 .retour svg{width:18px;height:18px;margin-right:7px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.retour.droite{flex-direction:row-reverse}
+.retour.droite svg{margin-right:0;margin-left:7px;transform:scaleX(-1)}
 @keyframes retour{from{opacity:0;transform:translate(-50%,8px)}}
 @media (min-width:900px){.retour{bottom:9px;left:28.5%;font-size:.85rem}}
 @media (max-height:500px) and (min-width:540px){.retour{bottom:3px;left:47%;font-size:.8rem;padding:0 9px}.retour:not([hidden])~.pages .milieu{visibility:hidden}.plein-ecran .retour{left:28.5%}.plein-ecran .retour~.pages .milieu{visibility:visible!important}}

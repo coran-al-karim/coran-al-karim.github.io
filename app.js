@@ -275,6 +275,7 @@ function montrerPage(p, anime = true) {
 function suivrePage() {
   const p = pageLue();
   if (!aSuivre && p === page) aSuivre = true;   // la récitation et le lecteur sont de nouveau sur la même page
+  $("retour").classList.toggle("droite", p < page);   // la flèche montre le côté de la page récitée
   $("retour").hidden = aSuivre || !(enLecture() || seance);
   if (!aSuivre) return;
   if (p === page) { suivrePage.d = 0; return; }
